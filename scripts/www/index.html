@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>煤气干湿互算与衡算校核</title>
+<style>
+  :root{--bg:#f4f5f7;--card:#fff;--text:#1c1e21;--sub:#6b7280;--main:#2563eb;--line:#e5e7eb;
+		--ok:#15803d;--okbg:#dcfce7;--warn:#a16207;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--hl:#eff6ff}
+  @media (prefers-color-scheme:dark){
+	:root{--bg:#111317;--card:#1b1e24;--text:#e8eaed;--sub:#9aa0a6;--main:#6b9bff;--line:#2d3139;
+		  --ok:#86efac;--okbg:#14351f;--warn:#fcd34d;--warnbg:#3b2f0b;--bad:#fca5a5;--badbg:#3f1515;--hl:#1c2740}}
+  *{box-sizing:border-box}
+  body{margin:0;padding:14px;background:var(--bg);color:var(--text);
+	   font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px}
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:20px;margin:6px 0 4px}
+  .lead{color:var(--sub);font-size:13px;margin:0 0 12px;line-height:1.6}
+  .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px}
+  h2{font-size:16px;margin:0 0 4px}
+  .note{color:var(--sub);font-size:12.5px;line-height:1.6;margin:2px 0 10px}
+  .g{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+  @media(max-width:420px){.g{grid-template-columns:1fr}}
+  .f label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:3px}
+  .f .in{display:flex;align-items:center;gap:6px}
+  input,select{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
+		background:transparent;color:var(--text)}
+  input:focus,select:focus{outline:2px solid var(--main);border-color:transparent}
+  input.blank{background:var(--hl)}
+  .u{font-size:12px;color:var(--sub);min-width:34px}
+  .sub{font-size:13px;font-weight:600;margin:12px 0 6px;color:var(--main)}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .row:last-child{border-bottom:none}
+  .row span:first-child{color:var(--sub)}
+  .row b{font-size:16px;text-align:right}
+  .row.hl{background:var(--hl);margin:0 -8px;padding:7px 8px;border-radius:8px}
+  .msg{font-size:13px;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--hl);line-height:1.6}
+  .chk{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+  .chk:last-child{border-bottom:none}
+  .tag{flex:none;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-top:1px}
+  .ok{background:var(--okbg);color:var(--ok)} .warn{background:var(--warnbg);color:var(--warn)} .bad{background:var(--badbg);color:var(--bad)} .na{background:var(--line);color:var(--sub)}
+  .chk .t{font-size:14px;line-height:1.5}.chk .t small{display:block;color:var(--sub);font-size:12.5px}
+  button{font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--text);margin:8px 6px 0 0}
+  button.p{background:var(--main);color:#fff;border-color:transparent}
+  details{margin-top:8px} summary{cursor:pointer;font-size:13px;color:var(--main)}
+  .fm{font-size:12.5px;color:var(--sub);line-height:1.9;padding-top:6px}
+  .tablewrap{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0} th,td{border:1px solid var(--line);padding:6px 4px;text-align:center} th{background:var(--hl)}
+  td.ok{background:var(--okbg);color:var(--ok)} td.warn{background:var(--warnbg);color:var(--warn)} td.bad{background:var(--badbg);color:var(--bad)} td.na{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>煤气干湿互算与衡算校核</h1>
+<p class="lead">三块互相印证:A 饱和煤气干湿换算 → B 炉出口湿气(变换平衡)→ C 碳/氢/氧/氮四元素独立反算干气量及灰分、热量校核,并可倒推缺失项。默认值取自 11/9–11/18 十天数据(两台炉合计)。浅蓝底的输入框表示"留空,由页面算出"。</p>
+
+<!-- ============ A ============ -->
+<div class="card">
+  <h2>A 饱和煤气:干 ↔ 湿 互算</h2>
+  <p class="note">煤气总管上冷却洗涤后视为 40℃ 左右饱和。五项中留空一项即可算出该项;全部填满则校验是否自洽。公式:V干 = V湿 × (1 − P饱和 / P绝压)。</p>
+  <div class="g" id="gA"></div>
+  <div style="margin-top:4px">
+	<button id="btnTable">套用旧表(2台炉,反推压力)</button>
+	<button id="btnResetA">恢复默认</button>
+  </div>
+  <div id="outA"></div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="card">
+  <h2>B 炉出口高温湿煤气:变换平衡互算</h2>
+  <p class="note">高温气不能用饱和公式。按 CO + H₂O ⇌ CO₂ + H₂ 平衡,由干气组成和出口温度算含水量;反过来,已知湿气量也能反推平衡温度。两项留空一项。用 A 中算出的干煤气量。</p>
+  <div class="g" id="gB"></div>
+  <div id="outB"></div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="card">
+  <h2>C 衡算输入(两台炉合计,每小时)</h2>
+  <div class="sub">运行数据</div><div class="g" id="gC1"></div>
+  <div class="sub">煤质(外购煤平均)</div><div class="g" id="gC2"></div>
+  <div class="sub">煤的元素估算(无元素分析,先用经验值)</div><div class="g" id="gC3"></div>
+  <div class="sub">干煤气组成(%,体积)</div><div class="g" id="gC4"></div>
+  <div class="sub">活性炭、渣与热量参数</div><div class="g" id="gC5"></div>
+</div>
+
+<div class="card">
+  <h2>互相印证结果</h2>
+  <div id="checks"></div>
+  <div class="sub">四元素独立反算干煤气量</div>
+  <div class="tablewrap" id="elem"></div>
+  <div class="sub">缺项倒推(按元素平衡反算一个未知量)</div>
+  <div class="g">
+   <div class="f"><label>平衡元素</label><select id="revEl"><option value="C">碳</option><option value="O">氧</option><option value="H">氢</option><option value="N">氮</option></select></div>
+   <div class="f"><label>倒推哪一项</label><select id="revKey"><option value="o2">氧气流量</option><option value="coal">用煤量</option><option value="stm">蒸汽耗量</option><option value="wout">炉出口水量</option><option value="acr">活性炭产率</option></select></div>
+  </div>
+  <button class="p" id="btnRev">倒推并写回</button>
+  <div class="msg" id="revOut">按当前 A 中的干煤气量,让所选元素平衡闭合,反算所选项。</div>
+  <details open><summary>衡算明细(每吨煤)</summary><div id="detail"></div></details>
+  <details><summary>用到的公式</summary>
+  <div class="fm">
+  灰分:进 = 煤灰 + 高岭土脱水后固体;出 = 活性炭灰 + 净渣灰(净渣 = 出渣 − 底渣回掺)<br>
+  碳:煤 C = C<sub>daf</sub>×(100−Mt−A<sub>ar</sub>);出 = 干煤气(CO+CO₂+CH₄+2C₂H₄+2C₂H₆)×12/22.4 + 活性炭 C + 渣残碳<br>
+  水(氢法):H 入(煤有机氢+煤水分+蒸汽+高岭土结晶水)− H 出(H₂+CH₄+…)→ 剩余折成 H₂O<br>
+  水(氧法):O 入(煤有机氧+O₂+蒸汽+水分+结晶水)− O 出(CO+CO₂+O₂)→ 剩余折成 H₂O<br>
+  热量:煤 Q<sub>net,ar</sub> ≈ 煤气低位热值 + 活性炭 + 渣残碳 + 煤气显热 + 散热<br>
+  变换平衡:K = exp(4577.8/T − 4.33),K = (y<sub>CO₂</sub>·y<sub>H₂</sub>)/(y<sub>CO</sub>·y<sub>H₂O</sub>)<br>
+  饱和蒸汽压:Antoine 公式(<100℃ 一组,≥100℃ 另一组)
+  </div></details>
+</div>
+<p class="lead">说明:碳、氢氧、热量都含经验假设(煤元素组成、比热、蒸汽焓),结果用于判断量级和找偏差,不能替代正式测试。</p>
+<p style="text-align:center;font-size:13px;font-weight:600;color:var(--main);margin:4px 0 14px">计算数据仅供参考：逸云</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=$(id).value.trim();return v===""?NaN:parseFloat(v)};
+const fmt=(x,d=1)=>isFinite(x)?x.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d}):"-";
+const pct=(x,d=1)=>isFinite(x)?(x>=0?"+":"")+(x*100).toFixed(d)+"%":"-";
+
+function mk(box,list){
+  $(box).innerHTML=list.map(([id,lab,val,unit])=>
+   `<div class="f"><label for="${id}">${lab}</label><div class="in"><input id="${id}" type="number" inputmode="decimal" step="any" value="${val}"><span class="u">${unit}</span></div></div>`).join("");
+}
+/* ---------- 默认值 ---------- */
+const DA={vw:114755.5,vd:"",t:40,pa:101.325,pg:5};
+mk("gA",[["vw","湿煤气量(计量值)",DA.vw,"Nm³/h"],["vd","干煤气量",DA.vd,"Nm³/h"],["t","计量点温度",DA.t,"℃"],["pa","大气压",DA.pa,"kPa"],["pg","表压",DA.pg,"kPa"]]);
+mk("gB",[["Te","炉出口温度",'',"℃"],["Vwe","炉出口湿煤气量",141630,"Nm³/h"]]);
+mk("gC1",[["coal","用煤量",72.824,"t/h"],["o2","氧气流量",22157.8,"Nm³/h"],["pur","氧气纯度",99.6,"%"],["imp","杂质中 N₂ 占比",100,"%"],
+		  ["stm","蒸汽耗量(按吨)",35.55,"t/h"],["kao","高岭土",2.772,"t/h"],["slag","出渣量",6.447,"t/h"],["nf","炉数",2,"台"],
+		  ["wout","炉出口水量(留空取 B 的湿−干)","","t/h"]]);
+mk("gC2",[["Mt","全水 Mt",21.36,"%"],["Mad","分析水 Mad",6.86,"%"],["Aad","灰分 Aad",5.44,"%"],["Q","低位热值 Qnet,ar",4942,"kcal/kg"],["St","全硫 St",0.40,"%"]]);
+mk("gC3",[["Cdaf","C(daf)",80,"%"],["Hdaf","H(daf)",4.8,"%"],["Ndaf","N(daf)",1.0,"%"]]);
+mk("gC4",[["H2","H₂",39.60,"%"],["CO","CO",32.92,"%"],["CO2","CO₂",24.26,"%"],["CH4","CH₄",1.96,"%"],["N2","N₂",1.06,"%"],["O2g","O₂",0.12,"%"],["C2H4","C₂H₄",0.07,"%"],["C2H6","C₂H₆",0.012,"%"]]);
+mk("gC5",[["acr","活性炭产率(占煤)",22,"%"],["acA","活性炭灰分",25.07,"%"],["acM","活性炭水分",0.36,"%"],["acQ","活性炭热值",5708,"kcal/kg"],["acX","活性炭其他元素 H/O/N/S",0,"%"],
+		  ["rec","底渣回掺(占煤)",5,"%"],["slC","渣残碳",10.6,"%"],["Tx","出口温度(热量校核)",850,"℃"],["stH","蒸汽超出25℃汽的焓",210,"kJ/kg"]]);
+
+/* ---------- 物性 ---------- */
+function Psat(t){ // kPa
+  const mm=t<100?Math.pow(10,8.07131-1730.63/(233.426+t)):Math.pow(10,8.14019-1810.94/(244.485+t));
+  return mm*0.133322;
+}
+function Tsat(ps){ // ℃
+  const mm=ps/0.133322, l=Math.log10(mm);
+  let t=1730.63/(8.07131-l)-233.426;
+  if(t>=100) t=1810.94/(8.14019-l)-244.485;
+  return t;
+}
+const Kshift=T=>Math.exp(4577.8/T-4.33);           // T in K
+const Tshift=K=>4577.8/(Math.log(K)+4.33)-273.15;  // ℃
+
+/* ---------- A ---------- */
+let VD=NaN, PABS=NaN; // 供后面使用
+function calcA(){
+  const ids=["vw","vd","t","pa","pg"], v={};
+  ids.forEach(i=>{v[i]=num(i);$(i).classList.remove("blank")});
+  const blanks=ids.filter(i=>isNaN(v[i]));
+  const out=$("outA"); let html=""; VD=NaN; PABS=NaN;
+  const calcR=(t,P)=>Psat(t)/P;
+  if(blanks.length===1){
+	const b=blanks[0]; $(b).classList.add("blank");
+	let r,res;
+	if(b==="vd"){r=calcR(v.t,v.pa+v.pg);res=v.vw*(1-r);v.vd=res}
+	else if(b==="vw"){r=calcR(v.t,v.pa+v.pg);res=v.vd/(1-r);v.vw=res}
+	else if(b==="t"){const rr=1-v.vd/v.vw; if(!(rr>0&&rr<1)){out.innerHTML='<div class="msg">干气量须小于湿气量。</div>';return}
+		res=Tsat(rr*(v.pa+v.pg));v.t=res}
+	else if(b==="pg"||b==="pa"){const rr=1-v.vd/v.vw; if(!(rr>0&&rr<1)){out.innerHTML='<div class="msg">干气量须小于湿气量。</div>';return}
+		const P=Psat(v.t)/rr; if(b==="pg"){res=P-v.pa;v.pg=res}else{res=P-v.pg;v.pa=res}}
+	const names={vd:"干煤气量 (Nm³/h)",vw:"湿煤气量 (Nm³/h)",t:"计量点温度 (℃)",pg:"表压 (kPa)",pa:"大气压 (kPa)"};
+	html+=`<div class="row hl"><span>算出 ${names[b]}</span><b>${fmt(res,b==="vd"||b==="vw"?0:2)}</b></div>`;
+  }else if(blanks.length===0){
+	const r=calcR(v.t,v.pa+v.pg), pred=v.vw*(1-r), dev=v.vd/pred-1;
+	html+=`<div class="row hl"><span>按 t、P 预测的干气量</span><b>${fmt(pred,0)}</b></div>`;
+	html+=`<div class="row"><span>你填的干气量偏差</span><b>${pct(dev)}</b></div>`;
+	html+=`<div class="msg">${Math.abs(dev)<0.01?"自洽(偏差小于1%)。":"不自洽:温度、压力或流量计量中至少有一项与饱和假设不符。"}</div>`;
+  }else{
+	out.innerHTML='<div class="msg">请留空且仅留空一项,其余四项填写。</div>';return;
+  }
+  const P=v.pa+v.pg, Ps=Psat(v.t);
+  html+=`<div class="row"><span>饱和水蒸气压 P饱和</span><b>${fmt(Ps,3)} kPa</b></div>`;
+  html+=`<div class="row"><span>绝对压力 P</span><b>${fmt(P,2)} kPa</b></div>`;
+  html+=`<div class="row"><span>水蒸气体积分数</span><b>${fmt(Ps/P*100,2)} %</b></div>`;
+  html+=`<div class="row"><span>水蒸气量</span><b>${fmt(v.vw-v.vd,0)} Nm³/h</b></div>`;
+  html+=`<div class="row"><span>温度 ±1℃ 对干气量的影响</span><b>${fmt((Psat(v.t+1)-Ps)/P*100,2)} %</b></div>`;
+  out.innerHTML=html; VD=v.vd; PABS=P;
+}
+
+/* ---------- 取组成 ---------- */
+function comp(){return {H2:num("H2")/100,CO:num("CO")/100,CO2:num("CO2")/100,CH4:num("CH4")/100,N2:num("N2")/100,O2:num("O2g")/100,C2H4:num("C2H4")/100,C2H6:num("C2H6")/100}}
+
+/* ---------- C 衡算(质量流量 kg/h,标准 0℃、22.414 Nm³/kmol) ---------- */
+const MV=22.414, AW={C:12.011,H:1.008,O:15.999,N:14.007}, MH2O=18.015;
+let LAST=null;
+function getP(){
+  return {coal:num("coal"),o2:num("o2"),pur:num("pur")/100,imp:num("imp")/100,stm:num("stm"),kao:num("kao"),slag:num("slag"),nf:num("nf")||1,
+	wout:num("wout"),Mt:num("Mt"),Mad:num("Mad"),Aad:num("Aad"),Q:num("Q"),St:num("St"),Cd:num("Cdaf"),Hd:num("Hdaf"),Nd:num("Ndaf"),
+	acr:num("acr")/100,acA:num("acA"),acM:num("acM"),acQ:num("acQ"),acX:num("acX")||0,rec:num("rec")/100,slC:num("slC"),Tx:num("Tx"),stH:num("stH")};
+}
+// 由参数算出 各元素:投入、非煤气带出、每 Nm³ 干气含量(kg/Nm³)
+function model(P,g,water){ // water: 出口水 kg/h(可为 NaN)
+  const t=P.coal, kw=0.1395, ks=1-kw;
+  const k=(100-P.Mt)/(100-P.Mad), Aar=P.Aad*k, daf=100-P.Mt-Aar, Sar=P.St*k;
+  const C=P.Cd/100*daf*10*t, H=P.Hd/100*daf*10*t, N=P.Nd/100*daf*10*t, O=(daf*10-P.Cd/100*daf*10-P.Hd/100*daf*10-P.Nd/100*daf*10-Sar*10)*t;
+  const mw=t*1000*P.Mt/100, stk=P.stm*1000, kwk=P.kao*1000*kw, o2m=P.o2/MV*31.998*P.pur;
+  const inn={C:C,
+	H:H+(mw+stk+kwk)*2.016/MH2O,
+	O:O+(mw+stk+kwk)*AW.O/MH2O+o2m,
+	N:N+P.o2*(1-P.pur)*P.imp/MV*28.014};
+  const slN=Math.max(P.slag-P.rec*t,0)*1000;
+  const acC=P.acr*t*1000*(100-P.acM-P.acA-P.acX)/100, slgC=slN*P.slC/100;
+  const non={C:acC+slgC,H:isFinite(water)?water*2.016/MH2O:NaN,O:isFinite(water)?water*AW.O/MH2O:NaN,N:0};
+  const kg={C:(g.CO+g.CO2+g.CH4+2*g.C2H4+2*g.C2H6)*AW.C/MV,
+			H:(2*g.H2+4*g.CH4+4*g.C2H4+6*g.C2H6)*AW.H/MV,
+			O:(g.CO+2*g.CO2+2*g.O2)*AW.O/MV,
+			N:2*g.N2*AW.N/MV};
+  return {inn,non,kg,k,Aar,daf,Sar,C,H,O,N,acC,slgC,slN,
+		  ashIn:t*Aar*10+P.kao*1000*ks, ashOut:P.acr*t*1000*P.acA/100+slN*(1-P.slC/100)};
+}
+function waterOutKg(P,VDh){ // 优先 手填 → B 的湿−干
+  if(isFinite(P.wout)) return P.wout*1000;
+  const Vwe=num("Vwe"); if(isFinite(Vwe)&&Vwe>VDh) return (Vwe-VDh)/MV*MH2O;
+  return NaN;
+}
+function calcC(){
+  const P=getP(), g=comp(), chk=[], det=[];
+  const add=(l,v)=>det.push(`<div class="row"><span>${l}</span><b>${v}</b></div>`);
+  if(!isFinite(VD)||!(P.coal>0)){ $("checks").innerHTML='<div class="msg">请先在 A 中补全并算出干煤气量,且用煤量须大于 0。</div>';$("detail").innerHTML="";$("elem").innerHTML="";return }
+  const t=P.coal, nf=P.nf, Vd=VD/t;
+  const wk=waterOutKg(P,VD), m=model(P,g,wk), m0=model(P,g,NaN);
+  const Ve={}; ["C","H","O","N"].forEach(e=>{const av=m.inn[e]-m.non[e]; Ve[e]=(isFinite(av)&&av>=0)?av/m.kg[e]:NaN});
+  // ---- 灰、碳 ----
+  const gC=VD*m.kg.C, Cerr=(gC+m.non.C)/m.inn.C-1;
+  const slg=P.slag/t, slN=m.slN/1000/t;
+  const ashErr=m.ashOut/m.ashIn-1;
+  const ashRaw=(P.acr*t*1000*P.acA/100+P.slag*1000*(1-P.slC/100))/m.ashIn-1;
+  // ---- 水:按计量干气 / 按碳法气量 ----
+  const waterAt=(V)=>{
+	const wO=(m.inn.O-V*m.kg.O)*MH2O/AW.O, wH=(m.inn.H-V*m.kg.H)*MH2O/2.016; return {wO,wH,avg:(wO+wH)/2};
+  };
+  const wm=waterAt(VD), wc=waterAt(Ve.C);
+  const dW=(wm.wH-wm.wO)/wm.avg;
+  const O2gapNm3=(wm.wH-wm.wO)*AW.O/MH2O/31.998*MV;       // Nm³/h 氧缺口(按计量干气)
+  const wUse=isFinite(wk)?wk:wm.avg;
+  // ---- 氮 ----
+  const N2g=VD*g.N2, N2known=m.inn.N/28.014*MV, N2ext=N2g-N2known;
+  // ---- 热量 ----
+  const Ecoal=P.Q*4.1868*t*1000/1e3;                       // MJ/h = kcal/kg*4.1868 MJ/t... 单位见下
+  const EcoalPt=P.Q*4.1868;                                // MJ/t 煤
+  const Egas=Vd*(g.H2*10.79+g.CO*12.64+g.CH4*35.88+g.C2H4*59.0+g.C2H6*64.4);
+  const Eac=P.acr*1000*P.acQ*4.1868/1000, Esl=m.slgC/t*32.8;
+  const Ech=(Egas+Eac+Esl)/EcoalPt;
+  const remain=EcoalPt-(Egas+Eac+Esl)+P.stm/t*P.stH;
+  const cp=Vd*1.45+wUse/t*2.0, Tclose=remain*1000/cp+25;
+  const sens=cp*(P.Tx-25)/1000, Eerr=(sens-remain)/EcoalPt;
+  // ---- 变换平衡温度 ----
+  const wv=(wUse/MH2O*MV)/VD, Teq=Tshift((g.CO2*g.H2)/(g.CO*wv));
+
+  const st=(a,l1,l2)=>{a=Math.abs(a);return a<l1?"ok":a<l2?"warn":"bad"};
+  const lbl={ok:"对上",warn:"偏差较大",bad:"对不上",na:"参考"};
+  const row=(s,t_,sm)=>chk.push(`<div class="chk"><span class="tag ${s}">${lbl[s]}</span><div class="t">${t_}<small>${sm}</small></div></div>`);
+  row(st(ashErr,0.15,0.30),`灰分衡算 ${pct(ashErr)}`,`进 ${fmt(m.ashIn/t,1)} kg/t,出 ${fmt(m.ashOut/t,1)} kg/t;若不扣底渣回掺,偏差为 ${pct(ashRaw)}`);
+  row(st(Cerr,0.08,0.15),`碳衡算 ${pct(Cerr)}(出−进)`,`进 ${fmt(m.inn.C/t,0)} kg/t(煤C按估算),出 ${fmt((gC+m.non.C)/t,0)} kg/t(煤气 ${fmt(gC/t,0)} + 活性炭 ${fmt(m.acC/t,0)} + 渣 ${fmt(m.slgC/t,1)})`);
+  row(st(Ve.C/VD-1,0.08,0.15),`碳平衡反算干气量 ${fmt(Ve.C,0)} Nm³/h,与计量 ${pct(Ve.C/VD-1)}`,`按碳守恒应有的干气量。偏低说明计量偏高,或煤含碳/活性炭产量假设偏离`);
+  if(isFinite(wk)){
+	row(st(Ve.O/VD-1,0.08,0.15),`氧平衡反算干气量 ${fmt(Ve.O,0)} Nm³/h,与计量 ${pct(Ve.O/VD-1)}`,`出口水按 ${fmt(wk/1000,1)} t/h(${isFinite(P.wout)?"手填":"B 中湿−干"})`);
+	row(st(Ve.H/VD-1,0.08,0.15),`氢平衡反算干气量 ${fmt(Ve.H,0)} Nm³/h,与计量 ${pct(Ve.H/VD-1)}`,`氢最敏感:蒸汽量、煤 H、出口水量任一偏差都会放大`);
+  }
+  row(st(dW,0.10,0.25),`氢法与氧法算出的煤气含水相差 ${fmt(Math.abs(dW)*100,0)}%`,
+	  `按计量干气:氢法 ${fmt(wm.wH/1000,1)} t/h,氧法 ${fmt(wm.wO/1000,1)} t/h;按碳法气量:氢法 ${fmt(wc.wH/1000,1)}、氧法 ${fmt(wc.wO/1000,1)} t/h。差值折合氧缺口约 ${fmt(O2gapNm3,0)} Nm³ O₂/h(占氧流量 ${fmt(O2gapNm3/P.o2*100,0)}%)。该差与蒸汽量无关,需查氧气计量或煤元素分析`);
+  row(st(Eerr,0.03,0.06),`热量校核(出口 ${fmt(P.Tx,0)}℃)出入差 ${pct(Eerr)}`,`化学能占煤热值 ${fmt(Ech*100,1)}%;不计散热时出口温度约 ${fmt(Tclose,0)}℃ 平衡。正值=出多于入`);
+  const Te=num("Te"),Vwe=num("Vwe");
+  if(isFinite(Vwe)&&Vwe>VD){
+	const wtab=(Vwe-VD)/MV*MH2O;
+	row(st(wtab/wm.avg-1,0.15,0.30),`炉出口湿气含水与衡算均值 ${pct(wtab/wm.avg-1)}`,`湿气表值折水 ${fmt(wtab/1000,1)} t/h;氢氧法均值 ${fmt(wm.avg/1000,1)} t/h`);
+	if(isFinite(Te)){const T2=Tshift((g.CO2*g.H2)/(g.CO*(Vwe-VD)/VD)); row(st((Te-T2)/Te,0.08,0.15),`出口温度与平衡温度相差 ${fmt(Te-T2,0)}℃`,`按湿气表值反推平衡温度 ${fmt(T2,0)}℃`)}
+  }
+  row("na",`由用于校核的含水(${fmt(wUse/1000,1)} t/h)反推变换平衡温度约 ${fmt(Teq,0)}℃`,`炉出口实际温度通常略高于平衡温度,可对照现场测温`);
+  $("checks").innerHTML=chk.join("");
+
+  // ---- 四元素独立反算表 ----
+  const nm={C:"碳",H:"氢",O:"氧",N:"氮"};
+  $("elem").innerHTML=`<table><thead><tr><th>元素</th><th>投入 kg/h</th><th>非煤气带出 kg/h</th><th>反算干气 Nm³/h</th><th>对计量</th></tr></thead><tbody>`+
+   ["C","H","O","N"].map(e=>{
+	 const r=Ve[e], d=r/VD-1, cls=!isFinite(r)?"na":st(d,0.08,0.15);
+	 const note=e==="N"?"(缺外来N₂,仅作参考)":"";
+	 return `<tr><td>${nm[e]}</td><td>${fmt(m.inn[e],0)}</td><td>${isFinite(m.non[e])?fmt(m.non[e],0):"-"}</td><td>${isFinite(r)?fmt(r,0):"需出口水量"}</td><td class="${e==="N"?"na":cls}">${isFinite(r)?pct(d)+note:"-"}</td></tr>`}).join("")+`</tbody></table>`+
+   `<div class="note">四项各自独立反算干气量,不取平均。氮项没有计入吹扫、输送氮,恒偏低,仅用来估外来 N₂:约 ${fmt(N2ext,0)} Nm³/h(煤气 N₂ ${fmt(N2g,0)} − 煤氮和氧气杂质 ${fmt(N2known,0)})。</div>`;
+
+  add("用煤量",`${fmt(t,2)} t/h(每台 ${fmt(t/nf,2)})`);
+  add("干煤气量",`${fmt(Vd,0)} Nm³/t 煤(每台 ${fmt(VD/nf,0)} Nm³/h)`);
+  add("氧耗 / 蒸汽",`${fmt(P.o2/t,0)} Nm³/t / ${fmt(P.stm/t,3)} t/t`);
+  add("高岭土掺配 / 出渣",`${fmt(P.kao/t*100,2)}% / ${fmt(slg*100,2)}%(净渣 ${fmt(slN*100,2)}%)`);
+  add("煤 Aar / daf 占比",`${fmt(m.Aar,2)}% / ${fmt(m.daf,1)}%`);
+  add("煤 C / H / O(估)",`${fmt(m.C/t,0)} / ${fmt(m.H/t,1)} / ${fmt(m.O/t,0)} kg/t`);
+  add("煤气低位热值(干)",`${fmt(Egas/Vd,2)} MJ/Nm³(${fmt(Egas/Vd/4.1868*1000,0)} kcal/Nm³)`);
+  add("冷煤气效率(煤气/煤)",`${fmt(Egas/EcoalPt*100,1)}%`);
+  add("活性炭能量占比",`${fmt(Eac/EcoalPt*100,1)}%`);
+  add("比氧耗(按碳法气量)",`${fmt(P.o2/Ve.C*1000,0)} Nm³/kNm³ 干气`);
+  add("比煤耗(按碳法气量)",`${fmt(t*1000/Ve.C*1000,0)} kg/kNm³ 干气`);
+  add("炉出口湿煤气(按校核含水)",`${fmt(VD+wUse/MH2O*MV,0)} Nm³/h(每台 ${fmt((VD+wUse/MH2O*MV)/nf,0)})`);
+  $("detail").innerHTML=det.join("");
+  LAST={P,g};
+}
+
+/* ---------- 缺项倒推 ---------- */
+function reverse(){
+  const out=$("revOut"); const P0=getP(), g=comp();
+  if(!isFinite(VD)){out.textContent="请先在 A 中算出干煤气量。";return}
+  const e=$("revEl").value, key=$("revKey").value;
+  const map={coal:["coal",1],o2:["o2",1],stm:["stm",1],wout:["wout",1],acr:["acr",100]};
+  const [id,scale]=map[key], el=$(id), old=el.value;
+  const res=(x)=>{ const P={...P0}; P[id==="acr"?"acr":id]=x/ (id==="acr"?100:1);
+	const wk=isFinite(P.wout)?P.wout*1000:NaN;
+	const w=(key==="wout")?x*1000:(isFinite(wk)?wk:(isFinite(num("Vwe"))&&num("Vwe")>VD?(num("Vwe")-VD)/MV*MH2O:NaN));
+	const m=model(P,g,w), nonE=m.non[e];
+	if(e!=="C"&&e!=="N"&&!isFinite(nonE)) return NaN;
+	return m.inn[e]-nonE-VD*m.kg[e]; };
+  const r0=res(0), r1=res(1);
+  if(!isFinite(r0)||!isFinite(r1)||Math.abs(r1-r0)<1e-12){out.textContent="该元素平衡与所选参数无关,或缺出口水量,请换元素或参数。";return}
+  const x=-r0/(r1-r0);
+  if(!(x>=0)){out.textContent="反算结果为负,不能写回。请检查其余输入。";return}
+  el.value=Number((x).toFixed(4));
+  const unit={coal:"t/h",o2:"Nm³/h",stm:"t/h",wout:"t/h",acr:"%"}[key];
+  out.textContent=`按${{C:"碳",H:"氢",O:"氧",N:"氮"}[e]}平衡,使计量干气成立所需的值:${fmt(x,key==="o2"?0:3)} ${unit}(已写回输入框)`;
+  all();
+}
+
+/* ---------- B ---------- */
+function calcB(){
+  const out=$("outB"); ["Te","Vwe"].forEach(i=>$(i).classList.remove("blank"));
+  if(!isFinite(VD)){out.innerHTML='<div class="msg">请先在 A 中算出干煤气量。</div>';return}
+  const g=comp(), Te=num("Te"), Vwe=num("Vwe"); let html="";
+  const a=g.CO2*g.H2/g.CO;                       // = K * w
+  if(isFinite(Te)&&!isFinite(Vwe)){
+	$("Vwe").classList.add("blank");
+	const K=Kshift(Te+273.15), w=a/K, Vw=VD*w;
+	html+=`<div class="row hl"><span>算出 炉出口湿煤气量</span><b>${fmt(VD+Vw,0)} Nm³/h</b></div>`;
+	html+=`<div class="row"><span>水蒸气量</span><b>${fmt(Vw,0)} Nm³/h(${fmt(Vw/18*0+Vw/22.4*18/1000,2)} t/h)</b></div>`;
+	html+=`<div class="row"><span>水蒸气占湿气体积</span><b>${fmt(w/(1+w)*100,1)} %</b></div>`;
+	html+=`<div class="row"><span>平衡常数 K</span><b>${fmt(K,3)}</b></div>`;
+  }else if(!isFinite(Te)&&isFinite(Vwe)){
+	$("Te").classList.add("blank");
+	if(Vwe<=VD){out.innerHTML='<div class="msg">湿气量须大于干气量。</div>';return}
+	const w=(Vwe-VD)/VD, K=a/w, T=Tshift(K);
+	html+=`<div class="row hl"><span>算出 变换平衡温度</span><b>${fmt(T,0)} ℃</b></div>`;
+	html+=`<div class="row"><span>水蒸气量</span><b>${fmt(Vwe-VD,0)} Nm³/h(${fmt((Vwe-VD)/22.4*18/1000,2)} t/h)</b></div>`;
+	html+=`<div class="row"><span>水蒸气占湿气体积</span><b>${fmt(w/(1+w)*100,1)} %</b></div>`;
+	html+=`<div class="row"><span>平衡常数 K</span><b>${fmt(K,3)}</b></div>`;
+  }else if(isFinite(Te)&&isFinite(Vwe)){
+	const K=Kshift(Te+273.15), Vp=VD*(1+a/K), dev=Vwe/Vp-1;
+	html+=`<div class="row hl"><span>按平衡预测湿气量</span><b>${fmt(Vp,0)} Nm³/h</b></div>`;
+	html+=`<div class="row"><span>你填的湿气量偏差</span><b>${pct(dev)}</b></div>`;
+  }else{out.innerHTML='<div class="msg">请填写其中一项(留空另一项)。</div>';return}
+  out.innerHTML=html;
+}
+
+/* ---------- 联动 ---------- */
+function all(){calcA();calcB();calcC()}
+document.addEventListener("input",all);
+$("btnRev").onclick=reverse;
+$("btnTable").onclick=()=>{["vw","vd","t","pa","pg"].forEach((i,n)=>$(i).value=["114000","107154","40","101.325",""][n]);all()};
+$("btnResetA").onclick=()=>{["vw","vd","t","pa","pg"].forEach(i=>$(i).value=DA[i]);all()};
+all();
+</script>
+</body>
+</html>
