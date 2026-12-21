@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>聚银料层阻力计算</title>
+
+<style>
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	padding: 0;
+	font-family: Arial, "Microsoft YaHei", sans-serif;
+	background: #f3f6f9;
+	color: #333;
+}
+
+.container {
+	width: 100%;
+	max-width: 900px;
+	margin: auto;
+	padding: 10px;
+}
+
+/* ==================== 顶部 ==================== */
+
+.header {
+	background: linear-gradient(135deg, #1677ff, #409eff);
+	color: white;
+	border-radius: 12px;
+	padding: 14px 12px;
+	text-align: center;
+	margin-bottom: 10px;
+	box-shadow: 0 3px 8px rgba(0,0,0,0.10);
+}
+
+.header h1 {
+	margin: 0;
+	font-size: 22px;
+}
+
+.header p {
+	margin: 5px 0 0;
+	font-size: 13px;
+	opacity: 0.9;
+}
+
+/* ==================== TAB ==================== */
+
+.tabs {
+	display: flex;
+	background: white;
+	border-radius: 10px;
+	overflow: hidden;
+	margin-bottom: 10px;
+	box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+.tab {
+	flex: 1;
+	text-align: center;
+	padding: 10px 5px;
+	font-size: 15px;
+	cursor: pointer;
+	background: white;
+	color: #666;
+}
+
+.tab.active {
+	background: #1677ff;
+	color: white;
+}
+
+/* ==================== 卡片 ==================== */
+
+.card {
+	background: white;
+	border-radius: 11px;
+	padding: 13px;
+	margin-bottom: 10px;
+	box-shadow: 0 2px 7px rgba(0,0,0,0.06);
+}
+
+.card-title {
+	font-size: 17px;
+	font-weight: bold;
+	margin-bottom: 11px;
+	color: #1677ff;
+	border-left: 4px solid #1677ff;
+	padding-left: 8px;
+}
+
+/* ==================== 输入框 ==================== */
+
+.input-group {
+	margin-bottom: 9px;
+}
+
+.input-group label {
+	display: block;
+	font-size: 14px;
+	margin-bottom: 4px;
+	color: #555;
+}
+
+.input-group input {
+	width: 100%;
+	height: 40px;
+	border: 1px solid #dcdfe6;
+	border-radius: 7px;
+	padding: 0 10px;
+	font-size: 16px;
+	outline: none;
+	background: #fff;
+}
+
+.input-group input:focus {
+	border-color: #409eff;
+	box-shadow: 0 0 0 2px rgba(64,158,255,0.10);
+}
+
+.unit {
+	font-size: 12px;
+	color: #888;
+	margin-top: 2px;
+}
+
+/* ==================== 按钮 ==================== */
+
+.btn {
+	width: 100%;
+	height: 42px;
+	border: none;
+	border-radius: 8px;
+	font-size: 15px;
+	cursor: pointer;
+	margin-top: 3px;
+}
+
+.btn-primary {
+	background: #1677ff;
+	color: white;
+}
+
+.btn-primary:active {
+	background: #0958d9;
+}
+
+.btn-success {
+	background: #18a058;
+	color: white;
+}
+
+.btn-success:active {
+	background: #087f43;
+}
+
+.btn-danger {
+	background: #f56c6c;
+	color: white;
+}
+
+.btn-secondary {
+	background: #909399;
+	color: white;
+}
+
+/* ==================== 页面提示 ==================== */
+
+.message {
+	display: none;
+	padding: 8px 10px;
+	border-radius: 7px;
+	margin-top: 8px;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.message.success {
+	display: block;
+	background: #f0f9eb;
+	color: #67c23a;
+	border: 1px solid #c2e7b0;
+}
+
+.message.error {
+	display: block;
+	background: #fef0f0;
+	color: #f56c6c;
+	border: 1px solid #fbc4c4;
+}
+
+.message.info {
+	display: block;
+	background: #ecf5ff;
+	color: #409eff;
+	border: 1px solid #b3d8ff;
+}
+
+/* ==================== 计算结果 ==================== */
+
+.result {
+	display: none;
+}
+
+.result-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 7px;
+}
+
+.result-item {
+	background: #f7f9fc;
+	border-radius: 8px;
+	padding: 9px;
+}
+
+.result-label {
+	font-size: 12px;
+	color: #777;
+	margin-bottom: 4px;
+}
+
+.result-value {
+	font-size: 16px;
+	font-weight: bold;
+	color: #1677ff;
+	word-break: break-word;
+}
+
+.result-item.final {
+	grid-column: 1 / -1;
+	background: #eaf4ff;
+	border: 1px solid #91caff;
+}
+
+.result-item.final .result-value {
+	font-size: 21px;
+	color: #0958d9;
+}
+
+/* ==================== 直接风量计算 ==================== */
+
+.direct-box {
+	background: linear-gradient(135deg, #f0fff7, #e8f8f0);
+	border: 1px solid #b7ebc6;
+	border-radius: 10px;
+	padding: 12px;
+	margin-top: 10px;
+}
+
+.direct-title {
+	color: #16834f;
+	font-size: 16px;
+	font-weight: bold;
+	margin-bottom: 9px;
+}
+
+.direct-buttons {
+	display: flex;
+	gap: 8px;
+}
+
+.direct-buttons button {
+	flex: 1;
+}
+
+.direct-result {
+	display: none;
+	margin-top: 8px;
+	background: white;
+	border-radius: 8px;
+	padding: 9px 10px;
+}
+
+.direct-result-row {
+	display: flex;
+	justify-content: space-between;
+	padding: 5px 0;
+	border-bottom: 1px solid #eee;
+	font-size: 13px;
+}
+
+.direct-result-row:last-child {
+	border-bottom: none;
+}
+
+.direct-result-value {
+	font-weight: bold;
+	color: #16834f;
+}
+
+/* ==================== 数据表格 ==================== */
+
+.table-wrap {
+	width: 100%;
+	overflow-x: auto;
+}
+
+table {
+	width: 100%;
+	min-width: 500px;
+	border-collapse: collapse;
+	background: white;
+}
+
+th,
+td {
+	border: 1px solid #ebeef5;
+	padding: 7px 5px;
+	text-align: center;
+	font-size: 13px;
+}
+
+th {
+	background: #f5f7fa;
+	color: #606266;
+}
+
+td input {
+	width: 100%;
+	height: 32px;
+	border: 1px solid #dcdfe6;
+	border-radius: 5px;
+	padding: 0 4px;
+	text-align: center;
+	font-size: 13px;
+}
+
+.small-btn {
+	border: none;
+	border-radius: 5px;
+	padding: 5px 9px;
+	cursor: pointer;
+	font-size: 12px;
+}
+
+.delete-row {
+	background: #f56c6c;
+	color: white;
+}
+
+.table-buttons {
+	display: flex;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.table-buttons button {
+	flex: 1;
+}
+
+/* ==================== 底部 ==================== */
+
+.footer {
+	text-align: center;
+	color: #999;
+	font-size: 12px;
+	padding: 12px 0 15px;
+}
+
+/* ==================== 隐藏 ==================== */
+
+.hidden {
+	display: none !important;
+}
+
+/* ==================== 手机 ==================== */
+
+@media (max-width: 600px) {
+
+	.container {
+		padding: 8px;
+	}
+
+	.header {
+		padding: 12px 10px;
+		margin-bottom: 8px;
+	}
+
+	.header h1 {
+		font-size: 21px;
+	}
+
+	.header p {
+		margin-top: 3px;
+	}
+
+	.tabs {
+		margin-bottom: 8px;
+	}
+
+	.tab {
+		padding: 9px 5px;
+	}
+
+	.card {
+		padding: 11px;
+		margin-bottom: 8px;
+	}
+
+	.card-title {
+		margin-bottom: 9px;
+	}
+
+	.input-group {
+		margin-bottom: 8px;
+	}
+
+	.input-group input {
+		height: 38px;
+	}
+
+	.result-grid {
+		grid-template-columns: 1fr 1fr;
+		gap: 6px;
+	}
+
+	.result-item {
+		padding: 8px;
+	}
+
+	.result-item.final {
+		grid-column: 1 / -1;
+	}
+
+	.direct-buttons {
+		flex-direction: row;
+	}
+
+	.table-buttons {
+		flex-direction: column;
+	}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+	<!-- ==================== 顶部 ==================== -->
+
+	<div class="header">
+
+		<h1>聚银料层阻力计算</h1>
+
+		<p>压差数据确认后再使用</p>
+
+	</div>
+
+
+	<!-- ==================== TAB ==================== -->
+
+	<div class="tabs">
+
+		<div
+			class="tab active"
+			onclick="switchTab('calculateTab', this)"
+		>
+			阻力计算
+		</div>
+
+		<div
+			class="tab"
+			onclick="switchTab('dataTab', this)"
+		>
+			压差数据管理
+		</div>
+
+	</div>
+
+
+	<!-- =====================================================
+		 阻力计算
+		 ===================================================== -->
+
+	<div id="calculateTab">
+
+		<div class="card">
+
+			<div class="card-title">
+				料层阻力计算参数
+			</div>
+
+
+			<!-- 一次蒸汽 -->
+
+			<div class="input-group">
+
+				<label>一次蒸汽量</label>
+
+				<input
+					type="number"
+					id="steam1"
+					inputmode="decimal"
+					placeholder="请输入"
+				>
+
+				<div class="unit">
+					kg/h
+				</div>
+
+			</div>
+
+
+			<!-- 二次蒸汽 -->
+
+			<div class="input-group">
+
+				<label>二次蒸汽量</label>
+
+				<input
+					type="number"
+					id="steam2"
+					inputmode="decimal"
+					placeholder="请输入"
+				>
+
+				<div class="unit">
+					kg/h
+				</div>
+
+			</div>
+
+
+			<!-- 氧气 -->
+
+			<div class="input-group">
+
+				<label>氧气</label>
+
+				<input
+					type="number"
+					id="airFlow1"
+					inputmode="decimal"
+					placeholder="请输入"
+				>
+
+				<div class="unit">
+					Nm³/h
+				</div>
+
+			</div>
+
+
+			<!-- 额外风量 -->
+
+			<div class="input-group">
+
+				<label>额外风量2</label>
+
+				<input
+					type="number"
+					id="airFlow2"
+					inputmode="decimal"
+					placeholder="请输入"
+				>
+
+				<div class="unit">
+					Nm³/h
+				</div>
+
+			</div>
+
+
+			<!-- 热风管温度 -->
+
+			<div class="input-group">
+
+				<label>热风管温度</label>
+
+				<input
+					type="number"
+					id="temp"
+					inputmode="decimal"
+					placeholder="请输入"
+				>
+
+				<div class="unit">
+					℃
+				</div>
+
+			</div>
+
+
+			<!-- 热风管压力 -->
+
+			<div class="input-group">
+
+				<label>热风管压力</label>
+
+				<input
+					type="number"
+					id="hotAirPressure"
+					inputmode="decimal"
+					placeholder="请输入"
+				>
+
+				<div class="unit">
+					kPa
+				</div>
+
+			</div>
+
+
+			<!-- 炉顶压力 -->
+
+			<div class="input-group">
+
+				<label>炉顶压力</label>
+
+				<input
+					type="number"
+					id="furnaceTopPressure"
+					inputmode="decimal"
+					placeholder="请输入"
+				>
+
+				<div class="unit">
+					kPa
+				</div>
+
+			</div>
+
+
+			<button
+				class="btn btn-primary"
+				onclick="calculate()"
+			>
+				计算料层阻力
+			</button>
+
+
+			<div
+				id="calculateMessage"
+				class="message"
+			></div>
+
+		</div>
+
+
+		<!-- =================================================
+			 计算结果
+			 ================================================= -->
+
+		<div
+			id="result"
+			class="card result"
+		>
+
+			<div class="card-title">
+				计算结果
+			</div>
+
+
+			<div class="result-grid">
+
+
+				<div class="result-item">
+
+					<div class="result-label">
+						总蒸汽量
+					</div>
+
+					<div
+						class="result-value"
+						id="totalSteam"
+					>
+						-
+					</div>
+
+				</div>
+
+
+				<div class="result-item">
+
+					<div class="result-label">
+						总额外风量
+					</div>
+
+					<div
+						class="result-value"
+						id="totalAirFlow"
+					>
+						-
+					</div>
+
+				</div>
+
+
+				<div class="result-item">
+
+					<div class="result-label">
+						总风量
+					</div>
+
+					<div
+						class="result-value"
+						id="totalAirVolume"
+					>
+						-
+					</div>
+
+				</div>
+
+
+				<div class="result-item">
+
+					<div class="result-label">
+						风帽阻力
+					</div>
+
+					<div
+						class="result-value"
+						id="pressureDrop"
+					>
+						-
+					</div>
+
+				</div>
+
+
+				<div class="result-item">
+
+					<div class="result-label">
+						温度系数
+					</div>
+
+					<div
+						class="result-value"
+						id="tempCoefficient"
+					>
+						-
+					</div>
+
+				</div>
+
+
+				<div class="result-item final">
+
+					<div class="result-label">
+						料层阻力
+					</div>
+
+					<div
+						class="result-value"
+						id="finalResistance"
+					>
+						-
+					</div>
+
+				</div>
+
+
+			</div>
+
+		</div>
+
+
+		<!-- =================================================
+			 直接输入总风量计算风帽阻力
+			 ================================================= -->
+
+		<div class="direct-box">
+
+			<div class="direct-title">
+				直接输入总风量计算风帽阻力
+			</div>
+
+
+			<div class="input-group">
+
+				<label>
+					总风量
+				</label>
+
+				<input
+					type="number"
+					id="directAirVolume"
+					inputmode="decimal"
+					placeholder="例如：10000"
+				>
+
+				<div class="unit">
+					Nm³/h
+				</div>
+
+			</div>
+
+
+			<div class="direct-buttons">
+
+				<button
+					class="btn btn-success"
+					onclick="calculateDirectPressure()"
+				>
+					计算风帽阻力
+				</button>
+
+				<button
+					class="btn btn-secondary"
+					onclick="clearDirectPressure()"
+				>
+					清除
+				</button>
+
+			</div>
+
+
+			<div
+				id="directMessage"
+				class="message"
+			></div>
+
+
+			<div
+				id="directResult"
+				class="direct-result"
+			>
+
+				<div class="direct-result-row">
+
+					<span>
+						输入总风量
+					</span>
+
+					<span
+						class="direct-result-value"
+						id="directAirVolumeResult"
+					>
+						-
+					</span>
+
+				</div>
+
+
+				<div class="direct-result-row">
+
+					<span>
+						风帽阻力
+					</span>
+
+					<span
+						class="direct-result-value"
+						id="directPressureDrop"
+					>
+						-
+					</span>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+
+	<!-- =====================================================
+		 压差数据管理
+		 ===================================================== -->
+
+	<div
+		id="dataTab"
+		class="hidden"
+	>
+
+		<div class="card">
+
+			<div class="card-title">
+				压差数据管理
+			</div>
+
+
+			<div class="table-wrap">
+
+				<table>
+
+					<thead>
+
+						<tr>
+
+							<th>
+								风量<br>
+								(Nm³/h)
+							</th>
+
+							<th>
+								压差<br>
+								(kPa)
+							</th>
+
+							<th>
+								操作
+							</th>
+
+						</tr>
+
+					</thead>
+
+
+					<tbody
+						id="pressureTableBody"
+					>
+					</tbody>
+
+				</table>
+
+			</div>
+
+
+			<div class="table-buttons">
+
+				<button
+					class="btn btn-primary"
+					onclick="addPressureRow()"
+				>
+					＋ 添加数据
+				</button>
+
+
+				<button
+					class="btn btn-secondary"
+					onclick="resetPressureData()"
+				>
+					恢复默认数据
+				</button>
+
+			</div>
+
+
+			<div
+				id="dataMessage"
+				class="message"
+			></div>
+
+		</div>
+
+	</div>
+
+
+	<!-- =====================================================
+		 底部说明
+		 ===================================================== -->
+
+	<div class="footer">
+		数据仅供参考：逸云
+	</div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   默认压差数据
+   ========================================================= */
+
+const defaultAirPressureMap = {
+
+	2100: 0.13,
+
+	3360: 0.31,
+
+	4620: 0.65,
+
+	5880: 1.03,
+
+	7140: 1.54,
+
+	8400: 2.09,
+
+	9660: 2.73,
+
+	10920: 3.49,
+
+	12180: 4.31,
+
+	13440: 5.25,
+
+	14700: 6.28,
+
+	15960: 7.37,
+
+	17220: 8.52,
+
+	18480: 9.78,
+
+	19740: 11.08,
+
+	21000: 12.31,
+
+	22000: 13.31
+
+};
+
+
+/* 当前压差数据 */
+
+let airPressureMap = {};
+
+
+/* =========================================================
+   页面初始化
+   ========================================================= */
+
+document.addEventListener(
+	"DOMContentLoaded",
+	function () {
+
+		loadPressureData();
+
+		renderPressureTable();
+
+		loadDirectAirVolume();
+
+
+		/*
+		   蒸汽输入框：
+		   如果用户输入后又删除，
+		   离开输入框时自动变成0。
+		*/
+
+		const steamInputs = [
+			"steam1",
+			"steam2"
+		];
+
+
+		steamInputs.forEach(
+			function (id) {
+
+				const input =
+					document.getElementById(id);
+
+
+				input.addEventListener(
+					"blur",
+					function () {
+
+						if (
+							this.value.trim() === ""
+						) {
+
+							this.value = "0";
+
+						}
+
+					}
+				);
+
+			}
+		);
+
+
+		/*
+		   风量输入框：
+		   留空离开后自动显示0。
+		*/
+
+		const airInputs = [
+			"airFlow1",
+			"airFlow2"
+		];
+
+
+		airInputs.forEach(
+			function (id) {
+
+				const input =
+					document.getElementById(id);
+
+
+				input.addEventListener(
+					"blur",
+					function () {
+
+						if (
+							this.value.trim() === ""
+						) {
+
+							this.value = "0";
+
+						}
+
+					}
+				);
+
+			}
+		);
+
+	}
+);
+
+
+/* =========================================================
+   TAB切换
+   ========================================================= */
+
+function switchTab(
+	tabId,
+	element
+) {
+
+	document
+		.getElementById("calculateTab")
+		.classList
+		.add("hidden");
+
+
+	document
+		.getElementById("dataTab")
+		.classList
+		.add("hidden");
+
+
+	document
+		.getElementById(tabId)
+		.classList
+		.remove("hidden");
+
+
+	const tabs =
+		document.querySelectorAll(".tab");
+
+
+	tabs.forEach(
+		function (tab) {
+
+			tab.classList.remove(
+				"active"
+			);
+
+		}
+	);
+
+
+	element.classList.add("active");
+
+}
+
+
+/* =========================================================
+   计算提示
+   ========================================================= */
+
+function showCalculateMessage(
+	text,
+	type
+) {
+
+	const box =
+		document.getElementById(
+			"calculateMessage"
+		);
+
+
+	box.className =
+		"message " + type;
+
+
+	box.textContent = text;
+
+}
+
+
+/* =========================================================
+   直接风帽计算提示
+   ========================================================= */
+
+function showDirectMessage(
+	text,
+	type
+) {
+
+	const box =
+		document.getElementById(
+			"directMessage"
+		);
+
+
+	box.className =
+		"message " + type;
+
+
+	box.textContent = text;
+
+}
+
+
+/* =========================================================
+   数据管理提示
+   ========================================================= */
+
+function showDataMessage(
+	text,
+	type
+) {
+
+	const box =
+		document.getElementById(
+			"dataMessage"
+		);
+
+
+	box.className =
+		"message " + type;
+
+
+	box.textContent = text;
+
+}
+
+
+/* =========================================================
+   加载压差数据
+   ========================================================= */
+
+function loadPressureData() {
+
+	const saved =
+		localStorage.getItem(
+			"juyin_air_pressure_map"
+		);
+
+
+	if (saved) {
+
+		try {
+
+			const parsed =
+				JSON.parse(saved);
+
+
+			if (
+				parsed &&
+				typeof parsed === "object" &&
+				Object.keys(parsed).length > 0
+			) {
+
+				airPressureMap = parsed;
+
+				return;
+
+			}
+
+		}
+		catch (e) {
+
+			console.log(
+				"压差数据读取失败"
+			);
+
+		}
+
+	}
+
+
+	airPressureMap =
+		JSON.parse(
+			JSON.stringify(
+				defaultAirPressureMap
+			)
+		);
+
+}
+
+
+/* =========================================================
+   保存压差数据
+   ========================================================= */
+
+function savePressureData() {
+
+	localStorage.setItem(
+		"juyin_air_pressure_map",
+		JSON.stringify(
+			airPressureMap
+		)
+	);
+
+}
+
+
+/* =========================================================
+   获取排序后的压差数据
+   ========================================================= */
+
+function getSortedPressureData() {
+
+	return Object.keys(
+		airPressureMap
+	)
+
+	.map(
+		function (key) {
+
+			return {
+
+				air:
+					parseFloat(key),
+
+				pressure:
+					parseFloat(
+						airPressureMap[key]
+					)
+
+			};
+
+		}
+	)
+
+	.filter(
+		function (item) {
+
+			return (
+				Number.isFinite(
+					item.air
+				) &&
+				Number.isFinite(
+					item.pressure
+				)
+			);
+
+		}
+	)
+
+	.sort(
+		function (a, b) {
+
+			return a.air - b.air;
+
+		}
+	);
+
+}
+
+
+/* =========================================================
+   根据总风量计算风帽阻力
+   线性插值
+   ========================================================= */
+
+function getPressureDropByAirVolume(
+	totalAir
+) {
+
+	const data =
+		getSortedPressureData();
+
+
+	if (data.length === 0) {
+
+		return null;
+
+	}
+
+
+	/*
+	   小于最小数据点
+	   使用最小压差
+	*/
+
+	if (
+		totalAir <=
+		data[0].air
+	) {
+
+		return data[0].pressure;
+
+	}
+
+
+	/*
+	   大于最大数据点
+	   使用最大压差
+	*/
+
+	if (
+		totalAir >=
+		data[data.length - 1].air
+	) {
+
+		return data[
+			data.length - 1
+		].pressure;
+
+	}
+
+
+	/*
+	   在线性区间内插值
+	*/
+
+	for (
+		let i = 0;
+		i < data.length - 1;
+		i++
+	) {
+
+		const p1 =
+			data[i];
+
+		const p2 =
+			data[i + 1];
+
+
+		if (
+			totalAir >= p1.air &&
+			totalAir <= p2.air
+		) {
+
+			const ratio =
+				(
+					totalAir -
+					p1.air
+				) /
+				(
+					p2.air -
+					p1.air
+				);
+
+
+			return (
+				p1.pressure +
+				ratio *
+				(
+					p2.pressure -
+					p1.pressure
+				)
+			);
+
+		}
+
+	}
+
+
+	return null;
+
+}
+
+
+/* =========================================================
+   料层阻力计算
+   ========================================================= */
+
+function calculate() {
+
+	/*
+	   一次蒸汽
+	   空白按0
+	*/
+
+	const steam1Input =
+		document
+			.getElementById("steam1")
+			.value
+			.trim();
+
+
+	const steam1 =
+		steam1Input === ""
+			? 0
+			: parseFloat(
+				steam1Input
+			);
+
+
+	/*
+	   二次蒸汽
+	   空白按0
+	*/
+
+	const steam2Input =
+		document
+			.getElementById("steam2")
+			.value
+			.trim();
+
+
+	const steam2 =
+		steam2Input === ""
+			? 0
+			: parseFloat(
+				steam2Input
+			);
+
+
+	/*
+	   氧气
+	   空白按0
+	*/
+
+	const air1Input =
+		document
+			.getElementById("airFlow1")
+			.value
+			.trim();
+
+
+	const air1 =
+		air1Input === ""
+			? 0
+			: parseFloat(
+				air1Input
+			);
+
+
+	/*
+	   额外风量
+	   空白按0
+	*/
+
+	const air2Input =
+		document
+			.getElementById("airFlow2")
+			.value
+			.trim();
+
+
+	const air2 =
+		air2Input === ""
+			? 0
+			: parseFloat(
+				air2Input
+			);
+
+
+	/*
+	   温度
+	*/
+
+	const tempInput =
+		document
+			.getElementById("temp")
+			.value
+			.trim();
+
+
+	const temp =
+		tempInput === ""
+			? 0
+			: parseFloat(
+				tempInput
+			);
+
+
+	/*
+	   热风管压力
+	*/
+
+	const hotAirPInput =
+		document
+			.getElementById(
+				"hotAirPressure"
+			)
+			.value
+			.trim();
+
+
+	const hotAirP =
+		hotAirPInput === ""
+			? 0
+			: parseFloat(
+				hotAirPInput
+			);
+
+
+	/*
+	   炉顶压力
+	*/
+
+	const furnacePInput =
+		document
+			.getElementById(
+				"furnaceTopPressure"
+			)
+			.value
+			.trim();
+
+
+	const furnaceP =
+		furnacePInput === ""
+			? 0
+			: parseFloat(
+				furnacePInput
+			);
+
+
+	/* =====================================================
+	   数字检查
+	   ===================================================== */
+
+	if (
+		!Number.isFinite(steam1) ||
+		!Number.isFinite(steam2) ||
+		!Number.isFinite(air1) ||
+		!Number.isFinite(air2) ||
+		!Number.isFinite(temp) ||
+		!Number.isFinite(hotAirP) ||
+		!Number.isFinite(furnaceP)
+	) {
+
+		showCalculateMessage(
+			"请输入有效的数字！",
+			"error"
+		);
+
+		return;
+
+	}
+
+
+	/* =====================================================
+	   蒸汽和风量不能为负数
+	   ===================================================== */
+
+	if (
+		steam1 < 0 ||
+		steam2 < 0 ||
+		air1 < 0 ||
+		air2 < 0
+	) {
+
+		showCalculateMessage(
+			"蒸汽量和风量不能输入负数！",
+			"error"
+		);
+
+		return;
+
+	}
+
+
+	/* =====================================================
+	   总蒸汽量
+	   ===================================================== */
+
+	const totalSteam =
+		steam1 + steam2;
+
+
+	/* =====================================================
+	   总额外风量
+	   ===================================================== */
+
+	const totalExtraAir =
+		air1 + air2;
+
+
+	/* =====================================================
+	   蒸汽折算风量
+	   ===================================================== */
+
+	const steamEquivalence =
+		totalSteam / 0.8035;
+
+
+	/* =====================================================
+	   总风量
+	   ===================================================== */
+
+	const totalAir =
+		steamEquivalence +
+		totalExtraAir;
+
+
+	/*
+	   总风量必须大于0
+	*/
+
+	if (totalAir <= 0) {
+
+		showCalculateMessage(
+			"总风量为0，请至少输入蒸汽量或风量！",
+			"error"
+		);
+
+		return;
+
+	}
+
+
+	/* =====================================================
+	   热风管压力检查
+	   ===================================================== */
+
+	if (hotAirP <= 0) {
+
+		showCalculateMessage(
+			"热风管压力必须大于0！",
+			"error"
+		);
+
+		return;
+
+	}
+
+
+	/* =====================================================
+	   炉顶压力检查
+	   ===================================================== */
+
+	if (furnaceP <= 0) {
+
+		showCalculateMessage(
+			"炉顶压力必须大于0！",
+			"error"
+		);
+
+		return;
+
+	}
+
+
+	/* =====================================================
+	   风帽阻力
+	   ===================================================== */
+
+	const pressureDrop =
+		getPressureDropByAirVolume(
+			totalAir
+		);
+
+
+	if (pressureDrop === null) {
+
+		showCalculateMessage(
+			"请先添加有效的压差数据！",
+			"error"
+		);
+
+		return;
+
+	}
+
+
+	/* =====================================================
+	   温度系数
+	   ===================================================== */
+
+	const tempCoeff =
+		(temp + 273.15) /
+		273.15;
+
+
+	/* =====================================================
+	   料层阻力
+	   ===================================================== */
+
+	const finalResistance =
+		hotAirP -
+		furnaceP -
+		pressureDrop *
+		tempCoeff;
+
+
+	/* =====================================================
+	   显示计算结果
+	   ===================================================== */
+
+	document
+		.getElementById(
+			"totalSteam"
+		)
+		.textContent =
+		totalSteam.toFixed(2) +
+		" kg/h";
+
+
+	document
+		.getElementById(
+			"totalAirFlow"
+		)
+		.textContent =
+		totalExtraAir.toFixed(2) +
+		" Nm³/h";
+
+
+	document
+		.getElementById(
+			"totalAirVolume"
+		)
+		.textContent =
+		totalAir.toFixed(2) +
+		" Nm³/h";
+
+
+	document
+		.getElementById(
+			"pressureDrop"
+		)
+		.textContent =
+		pressureDrop.toFixed(4) +
+		" kPa";
+
+
+	document
+		.getElementById(
+			"tempCoefficient"
+		)
+		.textContent =
+		tempCoeff.toFixed(4);
+
+
+	document
+		.getElementById(
+			"finalResistance"
+		)
+		.textContent =
+		finalResistance.toFixed(4) +
+		" kPa";
+
+
+	document
+		.getElementById("result")
+		.style
+		.display = "block";
+
+
+	showCalculateMessage(
+		"计算完成。",
+		"success"
+	);
+
+
+	/* =====================================================
+	   保存计算记录
+	   ===================================================== */
+
+	saveCalculationRecord({
+
+		steam1:
+			steam1,
+
+		steam2:
+			steam2,
+
+		air1:
+			air1,
+
+		air2:
+			air2,
+
+		temp:
+			temp,
+
+		hotAirP:
+			hotAirP,
+
+		furnaceP:
+			furnaceP,
+
+		totalSteam:
+			totalSteam,
+
+		totalExtraAir:
+			totalExtraAir,
+
+		totalAir:
+			totalAir,
+
+		pressureDrop:
+			pressureDrop,
+
+		tempCoeff:
+			tempCoeff,
+
+		finalResistance:
+			finalResistance
+
+	});
+
+}
+
+
+/* =========================================================
+   保存计算记录
+   ========================================================= */
+
+function saveCalculationRecord(
+	record
+) {
+
+	localStorage.setItem(
+		"juyin_last_calculation",
+		JSON.stringify(record)
+	);
+
+}
+
+
+/* =========================================================
+   直接输入总风量计算风帽阻力
+   ========================================================= */
+
+function calculateDirectPressure() {
+
+	const input =
+		document
+			.getElementById(
+				"directAirVolume"
+			)
+			.value
+			.trim();
+
+
+	if (input === "") {
+
+		showDirectMessage(
+			"请输入总风量！",
+			"error"
+		);
+
+		return;
+
+	}
+
+
+	const totalAir =
+		parseFloat(input);
+
+
+	if (
+		!Number.isFinite(
+			totalAir
+		)
+	) {
+
+		showDirectMessage(
+			"请输入有效的数字！",
+			"error"
+		);
+
+		return;
+
+	}
+
+
+	if (totalAir <= 0) {
+
+		showDirectMessage(
+			"总风量必须大于0！",
+			"error"
+		);
+
+		return;
+
+	}
+
+
+	const pressureDrop =
+		getPressureDropByAirVolume(
+			totalAir
+		);
+
+
+	if (pressureDrop === null) {
+
+		showDirectMessage(
+			"请先添加有效的压差数据！",
+			"error"
+		);
+
+		return;
+
+	}
+
+
+	/* 显示风量 */
+
+	document
+		.getElementById(
+			"directAirVolumeResult"
+		)
+		.textContent =
+		totalAir.toFixed(2) +
+		" Nm³/h";
+
+
+	/* 显示风帽阻力 */
+
+	document
+		.getElementById(
+			"directPressureDrop"
+		)
+		.textContent =
+		pressureDrop.toFixed(4) +
+		" kPa";
+
+
+	/* 显示结果 */
+
+	document
+		.getElementById(
+			"directResult"
+		)
+		.style
+		.display = "block";
+
+
+	showDirectMessage(
+		"风帽阻力计算完成。",
+		"success"
+	);
+
+
+	/* 保存 */
+
+	localStorage.setItem(
+		"juyin_direct_air_volume",
+		totalAir
+	);
+
+}
+
+
+/* =========================================================
+   清除直接风量
+   ========================================================= */
+
+function clearDirectPressure() {
+
+	document
+		.getElementById(
+			"directAirVolume"
+		)
+		.value = "";
+
+
+	document
+		.getElementById(
+			"directResult"
+		)
+		.style
+		.display = "none";
+
+
+	const message =
+		document.getElementById(
+			"directMessage"
+		);
+
+
+	message.className =
+		"message";
+
+
+	message.textContent = "";
+
+
+	localStorage.removeItem(
+		"juyin_direct_air_volume"
+	);
+
+}
+
+
+/* =========================================================
+   加载上次直接风量
+   ========================================================= */
+
+function loadDirectAirVolume() {
+
+	const saved =
+		localStorage.getItem(
+			"juyin_direct_air_volume"
+		);
+
+
+	if (saved !== null) {
+
+		document
+			.getElementById(
+				"directAirVolume"
+			)
+			.value = saved;
+
+	}
+
+}
+
+
+/* =========================================================
+   渲染压差表格
+   ========================================================= */
+
+function renderPressureTable() {
+
+	const tbody =
+		document.getElementById(
+			"pressureTableBody"
+		);
+
+
+	tbody.innerHTML = "";
+
+
+	const data =
+		getSortedPressureData();
+
+
+	data.forEach(
+		function (item) {
+
+			const tr =
+				document.createElement(
+					"tr"
+				);
+
+
+			/* 风量 */
+
+			const tdAir =
+				document.createElement(
+					"td"
+				);
+
+
+			const airInput =
+				document.createElement(
+					"input"
+				);
+
+
+			airInput.type = "number";
+
+			airInput.inputMode =
+				"decimal";
+
+			airInput.value =
+				item.air;
+
+
+			airInput.onchange =
+				function () {
+
+					updatePressureRow(
+						item.air,
+						this.value,
+						null
+					);
+
+				};
+
+
+			tdAir.appendChild(
+				airInput
+			);
+
+
+			/* 压差 */
+
+			const tdPressure =
+				document.createElement(
+					"td"
+				);
+
+
+			const pressureInput =
+				document.createElement(
+					"input"
+				);
+
+
+			pressureInput.type =
+				"number";
+
+			pressureInput.inputMode =
+				"decimal";
+
+			pressureInput.value =
+				item.pressure;
+
+
+			pressureInput.onchange =
+				function () {
+
+					updatePressureRow(
+						item.air,
+						null,
+						this.value
+					);
+
+				};
+
+
+			tdPressure.appendChild(
+				pressureInput
+			);
+
+
+			/* 删除 */
+
+			const tdAction =
+				document.createElement(
+					"td"
+				);
+
+
+			const deleteButton =
+				document.createElement(
+					"button"
+				);
+
+
+			deleteButton.className =
+				"small-btn delete-row";
+
+
+			deleteButton.textContent =
+				"删除";
+
+
+			deleteButton.onclick =
+				function () {
+
+					deletePressureRow(
+						item.air
+					);
+
+				};
+
+
+			tdAction.appendChild(
+				deleteButton
+			);
+
+
+			tr.appendChild(
+				tdAir
+			);
+
+
+			tr.appendChild(
+				tdPressure
+			);
+
+
+			tr.appendChild(
+				tdAction
+			);
+
+
+			tbody.appendChild(
+				tr
+			);
+
+		}
+	);
+
+}
+
+
+/* =========================================================
+   修改压差数据
+   ========================================================= */
+
+function updatePressureRow(
+	oldAir,
+	newAirValue,
+	newPressureValue
+) {
+
+	const oldPressure =
+		airPressureMap[
+			oldAir
+		];
+
+
+	let newAir =
+		newAirValue === null
+			? parseFloat(oldAir)
+			: parseFloat(
+				newAirValue
+			);
+
+
+	let newPressure =
+		newPressureValue === null
+			? parseFloat(oldPressure)
+			: parseFloat(
+				newPressureValue
+			);
+
+
+	if (
+		!Number.isFinite(newAir) ||
+		!Number.isFinite(newPressure)
+	) {
+
+		renderPressureTable();
+
+
+		showDataMessage(
+			"风量和压差必须是有效数字。",
+			"error"
+		);
+
+
+		return;
+
+	}
+
+
+	if (newAir <= 0) {
+
+		renderPressureTable();
+
+
+		showDataMessage(
+			"风量必须大于0。",
+			"error"
+		);
+
+
+		return;
+
+	}
+
+
+	if (newPressure < 0) {
+
+		renderPressureTable();
+
+
+		showDataMessage(
+			"压差不能小于0。",
+			"error"
+		);
+
+
+		return;
+
+	}
+
+
+	/*
+	   删除旧数据
+	*/
+
+	delete airPressureMap[
+		oldAir
+	];
+
+
+	/*
+	   保存新数据
+	*/
+
+	airPressureMap[
+		newAir
+	] =
+		newPressure;
+
+
+	savePressureData();
+
+
+	renderPressureTable();
+
+
+	showDataMessage(
+		"压差数据已自动保存。",
+		"success"
+	);
+
+}
+
+
+/* =========================================================
+   添加压差数据
+   ========================================================= */
+
+function addPressureRow() {
+
+	const data =
+		getSortedPressureData();
+
+
+	let newAir = 1000;
+
+
+	if (data.length > 0) {
+
+		newAir =
+			data[
+				data.length - 1
+			].air +
+			1000;
+
+	}
+
+
+	airPressureMap[
+		newAir
+	] = 0;
+
+
+	savePressureData();
+
+
+	renderPressureTable();
+
+
+	showDataMessage(
+		"已添加一条数据，请修改风量和压差。",
+		"info"
+	);
+
+}
+
+
+/* =========================================================
+   删除压差数据
+   ========================================================= */
+
+function deletePressureRow(
+	air
+) {
+
+	delete airPressureMap[
+		air
+	];
+
+
+	savePressureData();
+
+
+	renderPressureTable();
+
+
+	showDataMessage(
+		"数据已删除并自动保存。",
+		"success"
+	);
+
+}
+
+
+/* =========================================================
+   恢复默认数据
+   ========================================================= */
+
+function resetPressureData() {
+
+	airPressureMap =
+		JSON.parse(
+			JSON.stringify(
+				defaultAirPressureMap
+			)
+		);
+
+
+	savePressureData();
+
+
+	renderPressureTable();
+
+
+	showDataMessage(
+		"已恢复默认压差数据。",
+		"success"
+	);
+
+}
+
+</script>
+
+</body>
+</html>
