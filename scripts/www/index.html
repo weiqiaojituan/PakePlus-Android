@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>风帽阻力通用估算</title>
+  <style>
+*{box-sizing:border-box}
+body{margin:0;padding:0;font-family:Arial,"Microsoft YaHei",sans-serif;background:#f3f6f9;color:#333}
+.container{width:100%;max-width:900px;margin:auto;padding:10px}
+.header{background:linear-gradient(135deg,#1677ff,#409eff);color:#fff;border-radius:12px;padding:14px 12px;text-align:center;margin-bottom:10px;box-shadow:0 3px 8px rgba(0,0,0,.1)}
+.header h1{margin:0;font-size:22px}
+.header p{margin:5px 0 0;font-size:13px;opacity:.92}
+.tabs{display:flex;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.tab{flex:1;text-align:center;padding:10px 4px;font-size:14px;cursor:pointer;background:#fff;color:#666}
+.tab.active{background:#1677ff;color:#fff}
+.card{background:#fff;border-radius:11px;padding:13px;margin-bottom:10px;box-shadow:0 2px 7px rgba(0,0,0,.06)}
+.card-title{font-size:17px;font-weight:bold;margin-bottom:11px;color:#1677ff;border-left:4px solid #1677ff;padding-left:8px}
+.section-title{font-size:14px;font-weight:bold;color:#1677ff;margin:12px 0 8px;padding:6px 8px;background:#ecf5ff;border-radius:6px}
+.section-title:first-child{margin-top:0}
+.input-group{margin-bottom:9px}
+.input-group label{display:block;font-size:14px;margin-bottom:4px;color:#555}
+.input-group input,.input-group select,.input-group textarea{width:100%;height:40px;border:1px solid #dcdfe6;border-radius:7px;padding:0 10px;font-size:16px;outline:none;background:#fff;color:#333}
+.input-group textarea{height:110px;padding:8px;font-size:13px;resize:vertical;font-family:ui-monospace,Consolas,monospace}
+.input-group input:focus,.input-group select:focus,.input-group textarea:focus{border-color:#409eff;box-shadow:0 0 0 2px rgba(64,158,255,.1)}
+.unit{font-size:12px;color:#888;margin-top:2px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{width:100%;height:42px;border:none;border-radius:8px;font-size:15px;cursor:pointer;margin-top:3px}
+.btn-primary{background:#1677ff;color:#fff}
+.btn-primary:active{background:#0958d9}
+.btn-secondary{background:#909399;color:#fff}
+.btn-success{background:#18a058;color:#fff}
+.btn-danger{background:#f56c6c;color:#fff}
+.btn-row{display:flex;gap:8px}
+.btn-row .btn{flex:1}
+.message{display:none;padding:8px 10px;border-radius:7px;margin-top:8px;font-size:13px;line-height:1.5}
+.message.success{display:block;background:#f0f9eb;color:#67c23a;border:1px solid #c2e7b0}
+.message.error{display:block;background:#fef0f0;color:#f56c6c;border:1px solid #fbc4c4}
+.message.info{display:block;background:#ecf5ff;color:#409eff;border:1px solid #b3d8ff}
+.result{display:none}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.result-item{background:#f7f9fc;border-radius:8px;padding:9px}
+.result-label{font-size:12px;color:#777;margin-bottom:4px}
+.result-value{font-size:16px;font-weight:bold;color:#1677ff;word-break:break-word}
+.result-item.final{grid-column:1/-1;background:#eaf4ff;border:1px solid #91caff}
+.result-item.final .result-value{font-size:21px;color:#0958d9}
+.result-tip{margin-top:8px;padding:8px 10px;border-radius:7px;background:#fdf6ec;border:1px solid #f5dab1;color:#e6a23c;font-size:12.5px;line-height:1.5}
+.result-tip.ok{background:#f0f9eb;border-color:#c2e7b0;color:#67c23a}
+.table-wrap{width:100%;overflow-x:auto;max-height:420px;overflow-y:auto}
+table{width:100%;min-width:480px;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #ebeef5;padding:6px 5px;text-align:center;font-size:13px}
+th{background:#f5f7fa;color:#606266;position:sticky;top:0;z-index:1}
+td input{width:100%;height:30px;border:1px solid #dcdfe6;border-radius:5px;padding:0 4px;text-align:center;font-size:13px}
+tr.meas td{background:#f0f9eb}
+tr.interp td{background:#fff}
+tr.extr td{background:#fdf6ec;color:#b8791a}
+.tag{display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;color:#fff}
+.tag.m{background:#18a058}.tag.i{background:#909399}.tag.e{background:#e6a23c}
+.small-btn{border:none;border-radius:5px;padding:4px 8px;cursor:pointer;font-size:12px;color:#fff}
+.btn-del{background:#f56c6c}
+.table-buttons{display:flex;gap:8px;margin-top:8px}
+.table-buttons button{flex:1}
+.footer{text-align:center;color:#999;font-size:12px;padding:12px 0 15px}
+.hidden{display:none!important}
+.range-note{font-size:12px;color:#888;line-height:1.5;margin:7px 0 0}
+details{margin-top:10px;border-top:1px solid #ebeef5;padding-top:9px}
+summary{cursor:pointer;font-size:14px;font-weight:bold;color:#1677ff;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ "}
+details[open] summary::before{content:"▾ "}
+.formula{background:#f7f9fc;border-left:3px solid #409eff;padding:9px;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;word-break:break-all;margin:8px 0;color:#444}
+.note-text{font-size:12.5px;color:#777;line-height:1.65}
+.stat{display:inline-block;background:#ecf5ff;color:#0958d9;border-radius:5px;padding:3px 8px;font-size:12.5px;margin:2px 4px 2px 0}
+@media(max-width:600px){
+.container{padding:8px}
+.header{padding:12px 10px;margin-bottom:8px}
+.header h1{font-size:20px}
+.header p{margin-top:3px}
+.tabs{margin-bottom:8px}
+.tab{padding:9px 3px;font-size:13px}
+.card{padding:11px;margin-bottom:8px}
+.card-title{margin-bottom:9px}
+.input-group{margin-bottom:8px}
+.input-group input,.input-group select{height:38px}
+.form-row,.form-row3{grid-template-columns:1fr;gap:0}
+.result-grid{grid-template-columns:1fr 1fr;gap:6px}
+.result-item{padding:8px}
+.result-item.final{grid-column:1/-1}
+.table-buttons{flex-direction:column}
+}
+</style>
+ </head>
+ <body>
+  <div class="container">
+   <div class="header">
+    <h1>风帽阻力估算</h1>
+    <p></p>
+   </div>
+   <div class="tabs">
+    <div class="tab active" onclick="switchTab('calcTab',this)">阻力估算</div>
+    <div class="tab" onclick="switchTab('curveTab',this)">空床曲线与外推</div>
+    <div class="tab" onclick="switchTab('helpTab',this)">公式说明</div>
+   </div>
+   <div id="calcTab">
+    <div class="card">
+     <div class="card-title">选用风帽标定方案</div>
+     <div class="input-group">
+      <label>方案</label> <select id="schemeSel"></select>
+      <div class="unit" id="schemeInfo"></div>
+     </div>
+    </div>
+    <div class="card" style="border:2px solid #91caff">
+     <div class="card-title">冷态风帽阻力速算 · 只输风量</div>
+     <div class="input-group">
+      <label>风量 Q</label> <input type="number" id="qQuick" step="any" inputmode="decimal" placeholder="输入风量，例如 47967">
+      <div class="unit">m³/h（与空床曲线风量同口径，输入即出结果）</div>
+     </div>
+     <div id="quickResult" class="result">
+      <div class="result-item final">
+       <div class="result-label">冷态风帽阻力 ΔP0</div>
+       <div class="result-value" id="qQuickDp" style="font-size:26px">-</div>
+      </div>
+      <div id="quickTip" class="result-tip"></div>
+     </div>
+     <div id="quickMessage" class="message"></div>
+    </div>
+    <div class="card">
+     <div class="card-title">运行与标定参数</div>
+     <div class="section-title">① 当前工况</div>
+     <div class="form-row">
+      <div class="input-group">
+       <label>当前热风压力 P热风</label> <input type="number" id="pHot" step="any" inputmode="decimal" placeholder="表压 kPa">
+       <div class="unit">表压 kPa</div>
+      </div>
+      <div class="input-group">
+       <label>当前炉顶压力 P炉顶</label> <input type="number" id="pTop" step="any" inputmode="decimal" placeholder="表压 kPa">
+       <div class="unit">表压 kPa</div>
+      </div>
+     </div>
+     <div class="form-row">
+      <div class="input-group">
+       <label>当前热风温度 T</label> <input type="number" id="tNow" step="any" inputmode="decimal" placeholder="℃">
+       <div class="unit">℃</div>
+      </div>
+      <div class="input-group">
+       <label>当前风量 Q（仪表读数）</label> <input type="number" id="qNow" step="any" inputmode="decimal" placeholder="与曲线风量同口径">
+       <div class="unit">与空床曲线风量同口径</div>
+      </div>
+     </div>
+     <div class="form-row">
+      <div class="input-group">
+       <label>当地大气压 Patm</label> <input type="number" id="pAtm" step="any" inputmode="decimal" placeholder="例如 100">
+       <div class="unit">kPa（用于绝压换算）</div>
+      </div>
+      <div class="input-group">
+       <label>其他局部阻力</label> <input type="number" id="dpOther" step="any" inputmode="decimal" placeholder="没有填 0">
+       <div class="unit">kPa</div>
+      </div>
+     </div>
+     <div class="section-title">② 空床曲线测试条件（该风帽标定时）</div>
+     <div class="form-row">
+      <div class="input-group">
+       <label>标定时热风温度 T0</label> <input type="number" id="t0" step="any" inputmode="decimal" placeholder="℃">
+       <div class="unit">℃</div>
+      </div>
+      <div class="input-group">
+       <label>标定时热风管压力 P0</label> <input type="number" id="p0" step="any" inputmode="decimal" placeholder="表压 kPa">
+       <div class="unit">表压 kPa（与热风压力同测点）</div>
+      </div>
+     </div>
+     <div class="section-title">③ 风帽阻力配置（可修改，随方案保存）</div>
+     <div class="input-group">
+      <label>风帽阻力来源</label> <select id="capMode"> <option value="curve">空床曲线 + 膨胀系数计算</option> <option value="basepoint">基准点换算（实测风量与阻力作基准）</option> <option value="fixed">固定风帽阻力值（直接输入 kPa）</option> </select>
+     </div>
+     <div id="capCurveBox">
+      <div class="input-group">
+       <label>曲线算法</label> <select id="algo"> <option value="curve">曲线外推法（推荐：Q×k 查曲线再 ÷k）</option> <option value="simple">单点近似法（曲线(Q) × k）</option> <option value="both">两种同时对比</option> </select>
+      </div>
+     </div>
+     <div id="capBaseBox" style="display:none">
+      <div class="form-row3">
+       <div class="input-group">
+        <label>基准风量 Qb</label> <input type="number" id="capBaseQ" step="any" inputmode="decimal" placeholder="热态工况风量">
+        <div class="unit">热态工况风量</div>
+       </div>
+       <div class="input-group">
+        <label>基准风帽阻力 ΔPb</label> <input type="number" id="capBaseDp" step="any" inputmode="decimal" placeholder="空床实测 kPa">
+        <div class="unit">kPa（空床实测）</div>
+       </div>
+       <div class="input-group">
+        <label>换算指数 n</label> <input type="number" id="capBaseN" step="any" inputmode="decimal" value="2">
+        <div class="unit">ΔP ∝ Q^n</div>
+       </div>
+      </div>
+      <div class="unit">ΔP风帽 = ΔPb × (Q热态 / Qb)^n，Q热态 = Q × k</div>
+     </div>
+     <div id="capFixedBox" style="display:none">
+      <div class="input-group">
+       <label>固定风帽阻力</label> <input type="number" id="capFixedDp" step="any" inputmode="decimal" placeholder="例如 18.94">
+       <div class="unit">kPa（直接采用，不随风量变化；现场实测值可填这里）</div>
+      </div>
+     </div>
+     <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-primary" onclick="calculate()">计算料层阻力</button>
+      <button class="btn btn-secondary" onclick="loadDemo()">填入示例</button>
+      <button class="btn btn-secondary" onclick="resetInputs()">清空输入</button>
+     </div>
+     <div id="calcMessage" class="message"></div>
+    </div>
+    <div id="result" class="card result">
+     <div class="card-title">计算结果</div>
+     <div class="result-grid">
+      <div class="result-item final">
+       <div class="result-label">料层阻力（净压差）</div>
+       <div class="result-value" id="dpBed">-</div>
+      </div>
+      <div class="result-item">
+       <div class="result-label">热风与炉顶压差（实测）</div>
+       <div class="result-value" id="dpTotal">-</div>
+      </div>
+      <div class="result-item">
+       <div class="result-label">热态风帽阻力</div>
+       <div class="result-value" id="dpCap">-</div>
+      </div>
+      <div class="result-item">
+       <div class="result-label">气体体积膨胀系数 k</div>
+       <div class="result-value" id="kFactor">-</div>
+      </div>
+      <div class="result-item">
+       <div class="result-label">等效热态风量 Q × k</div>
+       <div class="result-value" id="qHot">-</div>
+      </div>
+      <div class="result-item">
+       <div class="result-label" id="dp0UsedLabel">曲线冷态阻力</div>
+       <div class="result-value" id="dp0Used">-</div>
+      </div>
+      <div class="result-item">
+       <div class="result-label">单点近似法对照</div>
+       <div class="result-value" id="dpCapSimple">-</div>
+      </div>
+      <div class="result-item">
+       <div class="result-label">当前绝压 / 标定绝压</div>
+       <div class="result-value" id="pAbs">-</div>
+      </div>
+     </div>
+     <div id="resultTip" class="result-tip"></div>
+    </div>
+   </div>
+   <div id="curveTab" class="hidden">
+    <div class="card">
+     <div class="card-title">标定方案管理</div>
+     <div class="input-group">
+      <label>方案名称</label> <input type="text" id="schemeName" placeholder="例如 2#炉风帽 / 冷态空床 2026.12">
+     </div>
+     <div class="btn-row">
+      <button class="btn btn-success" onclick="newScheme()">＋ 新建空白方案</button>
+      <button class="btn btn-primary" onclick="renameScheme()">重命名当前</button>
+     </div>
+     <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-secondary" onclick="duplicateScheme()">复制当前方案</button>
+      <button class="btn btn-danger" onclick="deleteScheme()">删除当前方案</button>
+     </div>
+    </div>
+    <div class="card">
+     <div class="card-title">曲线拟合与外推设置</div>
+     <div class="form-row">
+      <div class="input-group">
+       <label>拟合方式</label> <select id="fitMode"> <option value="auto">自动幂律拟合（推荐）</option> <option value="square">固定平方律 n = 2</option> <option value="custom">自定义指数 n</option> </select>
+      </div>
+      <div class="input-group">
+       <label>外推锚点</label> <select id="anchorMode"> <option value="last">最后一个实测点</option> <option value="global">全局幂律 A·Q^n</option> </select>
+      </div>
+     </div>
+     <div class="input-group" id="customNBox" style="display:none">
+      <label>自定义幂律指数 n</label> <input type="number" id="customN" step="any" value="2">
+      <div class="unit">阻力 ∝ 风量^n，一般风帽在 1.8~2.1 之间</div>
+     </div>
+     <div id="fitStat" class="note-text"></div>
+    </div>
+    <div class="card">
+     <div class="card-title">实测点与外推表</div>
+     <div class="form-row3">
+      <div class="input-group">
+       <label>外推起始风量</label> <input type="number" id="extrStart" step="any" placeholder="例如 22000">
+      </div>
+      <div class="input-group">
+       <label>外推终止风量</label> <input type="number" id="extrEnd" step="any" placeholder="例如 50000">
+      </div>
+      <div class="input-group">
+       <label>风量步长</label> <input type="number" id="extrStep" step="any" placeholder="例如 1260">
+      </div>
+     </div>
+     <div class="btn-row">
+      <button class="btn btn-primary" onclick="renderCurve()">生成 / 刷新表格</button>
+      <button class="btn btn-success" onclick="addPoint()">＋ 添加实测点</button>
+     </div>
+     <div class="table-wrap" style="margin-top:9px">
+      <table>
+       <thead>
+        <tr>
+         <th>风量</th>
+         <th>阻力 (kPa)</th>
+         <th>类型</th>
+         <th>操作</th>
+        </tr>
+       </thead>
+       <tbody id="curveBody"></tbody>
+      </table>
+     </div>
+     <div class="table-buttons">
+      <button class="btn btn-secondary" onclick="copyTable()">复制表格文本</button>
+     </div>
+     <div id="curveMessage" class="message"></div>
+     <div class="range-note">绿色实测点可直接改阻力（自动重新拟合保存）；灰色为实测区间内插值，橙色为外推值。</div>
+    </div>
+    <div class="card">
+     <details>
+      <summary>批量导入 / 导出（CSV：每行 风量,阻力）</summary>
+      <div class="input-group" style="margin-top:9px">
+       <textarea id="csvText" placeholder="3360,0.35
+4620,0.65
+..."></textarea>
+      </div>
+      <div class="btn-row">
+       <button class="btn btn-primary" onclick="importCsv(false)">替换曲线</button>
+       <button class="btn btn-success" onclick="importCsv(true)">追加到曲线</button>
+       <button class="btn btn-secondary" onclick="exportCsv()">导出当前曲线</button>
+      </div>
+      <div class="unit" style="margin-top:5px">支持逗号、空格或制表符分隔，首行可含表头；导入时自动按风量排序。</div>
+     </details>
+    </div>
+   </div>
+   <div id="helpTab" class="hidden">
+    <div class="card">
+     <div class="card-title">通用估算公式</div>
+     <div class="note-text">
+      <div class="formula">① 空床曲线拟合（同一风帽、冷态实测点） ΔP0(Q) = ΔP0锚 × (Q / Q锚)^n 　n 由实测点做双对数线性回归自动拟合；也可固定 n=2 或手填。 　Q ≤ 最大实测风量时直接按实测点线性插值。 ② 气体体积膨胀系数（同介质、同质量/标方风量） k = (T + 273.15) / (T0 + 273.15) × (P0 + Patm) / (P热风 + Patm) 　T0、P0 为该空床曲线测试时的热风温度与热风管表压。 ③ 曲线外推法（推荐） Q热态 = Q × k ΔP风帽 = ΔP0(Q热态) / k ΔP料层 = (P热风 − P炉顶) − ΔP风帽 − ΔP其他 ④ 单点近似法（对照） ΔP风帽 = ΔP0(Q) × k 【风帽阻力配置：三种可修改的来源】 A. 空床曲线 + 膨胀系数：ΔP风帽 = ΔP0(Q×k) / k（即上面 ③） B. 基准点换算：ΔP风帽 = ΔPb × (Q热态 / Qb)^n（Qb、ΔPb、n 可随时修改） C. 固定风帽阻力：ΔP风帽 = 直接输入的 kPa 值（现场实测值可直接填） ΔP料层 = (P热风 − P炉顶) − ΔP风帽 − ΔP其他</div>
+      <b>为什么是 ÷k？</b> 冷态曲线 ΔP0(Q热态) 是在密度 ρ0 下测的，热态密度降为 ρ = ρ0/k，同一工况体积流量下阻力按密度比缩放：ΔP热态 = ΔP0 × ρ/ρ0 = ΔP0 / k。
+      <br>
+      <br>
+      <b>适用条件</b>
+      <br>
+      1. Q 与空床曲线风量为同一流量计口径（同为仪表读数 / 冷态等效风量）；若 Q 已是实测工况体积流量，不应再乘 k。
+      <br>
+      2. 气体近似理想气体，标定与运行的介质相同，且按恒质量（恒标方）风量换算。
+      <br>
+      3. 风帽本身阻力特性未因堵塞、磨损、结焦发生明显改变。
+      <br>
+      4. 表压可直接相减（大气压抵消），膨胀系数与密度换算必须用绝压。
+      <br>
+      5. 空床（未加床料）时实测压差几乎全部是风帽阻力；估算出现小的负料层阻力属方法偏差，可按 0 处理。
+      <br>
+      <br>
+      <b>冷态风帽阻力速算（只输风量）</b>：直接按当前方案的空床曲线求 ΔP0(Q)，实测区间内线性插值，超出区间按 ΔP0(Q) = ΔP0锚 × (Q / Q锚)^n 外推；不需要温度、压力、大气压等任何其它数据，也不做温压换算。
+      <br>
+      <br>
+      <b>用于其它风帽</b>：点「空床曲线与外推 → 新建空白方案」，录入该风帽的实测风量与阻力点（或直接粘贴 CSV），填入该次标定的 T0、P0，即可用同一套公式计算；多套方案随时切换。
+     </div>
+    </div>
+   </div>
+   <div class="footer">计算数据仅供参考:逸云</div>
+  </div>
+  <script>
+const SCHEMES_KEY="cap_est_schemes_v1";
+const ACTIVE_KEY="cap_est_active_v1";
+const INPUT_KEY="cap_est_input_v1";
+const CALC_DONE_KEY="cap_est_calc_done_v1";
+const CAP_IDS=["capMode","capBaseQ","capBaseDp","capBaseN","capFixedDp"];
+const INPUT_IDS=["qQuick","pHot","pTop","tNow","pAtm","qNow","dpOther","t0","p0","algo"].concat(CAP_IDS);
+const SCHEME_IDS=["schemeName","fitMode","anchorMode","customN","extrStart","extrEnd","extrStep"].concat(CAP_IDS);
+const $ = id => document.getElementById(id);
+const EXAMPLE_CURVE = [
+ [3360,0.35],[4620,0.65],[5880,1.03],[7140,1.54],[8400,2.09],
+ [9660,2.73],[10920,3.49],[12180,4.31],[13440,5.25],[14700,6.28],
+ [15960,7.37],[17220,8.52],[18480,9.78],[19740,11.08],[21000,12.3]
+];
+function defaultScheme(){
+ return {id:"s"+Date.now(),name:"示例：空床实测曲线",
+  curve:EXAMPLE_CURVE.map(x=>x.slice()),t0:"-14",p0:"7.43",pAtm:"100",
+  fitMode:"auto",anchorMode:"last",customN:"2",
+  extrStart:"22000",extrEnd:"50000",extrStep:"1260",
+  capMode:"curve",capBaseQ:"",capBaseDp:"",capBaseN:"2",capFixedDp:""};
+}
+let schemes=[], activeId="";
+function sget(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function sset(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fmt(v,n){ return Number.isFinite(v)?v.toFixed(n===undefined?4:n):"-"; }
+function readNum(id){ const v=$(id).value.trim(); return v===""?NaN:Number(v); }
+/* 输入范围校验：防止超界值导致溢出、NaN 或明显失真的结果 */
+const RANGE={
+ q:[0,1e7], t:[-273.15,3000], pAtm:[10,500], pGauge:[-200,5000],
+ dp:[0,1e4], exp:[0.2,5]
+};
+function checkField(id,label,range,zeroOk){
+ const v=readNum(id), lo=range[0], hi=range[1];
+ if(!Number.isFinite(v)) return "「"+label+"」请填写有效数字。";
+ if(v<=-273.15&&lo===-273.15) return "「"+label+"」需高于绝对零度（-273.15℃）。";
+ if(lo===0&&v<=0&&!zeroOk) return "「"+label+"」必须大于 0。";
+ if(v<lo||v>hi) return "「"+label+"」超出合理范围（"+lo+" ~ "+hi+"），请核对输入单位或数值。";
+ return "";
+}
+function checkVal(v,label,range,zeroOk){
+ const lo=range[0], hi=range[1];
+ if(!Number.isFinite(v)) return "「"+label+"」请填写有效数字。";
+ if(lo===0&&v<=0&&!zeroOk) return "「"+label+"」必须大于 0。";
+ if(v<lo||v>hi) return "「"+label+"」超出合理范围（"+lo+" ~ "+hi+"），请核对输入单位或数值。";
+ return "";
+}
+function showMsg(id,text,type){ const b=$(id); b.className="message "+type; b.textContent=text; }
+function clearMsg(id){ const b=$(id); b.className="message"; b.textContent=""; }
+function cur(){ return schemes.find(s=>s.id===activeId)||schemes[0]||null; }
+function saveAll(){ sset(SCHEMES_KEY,JSON.stringify(schemes)); sset(ACTIVE_KEY,activeId); }
+function saveInputs(){
+ const d={}; INPUT_IDS.forEach(id=>{ d[id]=$(id).value; });
+ sset(INPUT_KEY,JSON.stringify(d));
+ const s=cur(); if(s){
+  s.t0=$("t0").value; s.p0=$("p0").value; s.pAtm=$("pAtm").value;
+  CAP_IDS.forEach(id=>{ s[id]=$(id).value; });
+  saveAll();
+ }
+}
+function loadInputs(){
+ const raw=sget(INPUT_KEY); if(!raw) return;
+ try{ const d=JSON.parse(raw); INPUT_IDS.forEach(id=>{ if(d[id]!==undefined) $(id).value=d[id]; }); }catch(e){}
+}
+function loadAll(){
+ const raw=sget(SCHEMES_KEY);
+ if(raw){ try{ const p=JSON.parse(raw); if(Array.isArray(p)&&p.length) schemes=p; }catch(e){} }
+ if(!schemes.length){ schemes=[defaultScheme()]; }
+ schemes.forEach(s=>{
+  if(!Array.isArray(s.curve)) s.curve=[];
+  s.curve=s.curve.filter(p=>Array.isArray(p)&&p.length>=2)
+   .map(p=>[Number(p[0]),Number(p[1])])
+   .filter(p=>Number.isFinite(p[0])&&p[0]>0&&Number.isFinite(p[1])&&p[1]>0)
+   .sort((a,b)=>a[0]-b[0]);
+  if(s.capMode==null) s.capMode="curve";
+  if(s.capBaseQ==null) s.capBaseQ="";
+  if(s.capBaseDp==null) s.capBaseDp="";
+  if(s.capBaseN==null) s.capBaseN="2";
+  if(s.capFixedDp==null) s.capFixedDp="";
+ });
+ activeId=sget(ACTIVE_KEY);
+ if(!schemes.find(s=>s.id===activeId)) activeId=schemes[0].id;
+}
+function switchTab(tabId,element){
+ ["calcTab","curveTab","helpTab"].forEach(id=>$(id).classList.add("hidden"));
+ $(tabId).classList.remove("hidden");
+ document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+ element.classList.add("active");
+ if(tabId==="curveTab") syncSchemeUI();
+}
+function renderSchemeSelect(){
+ $("schemeSel").innerHTML=schemes.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name||"未命名方案")+'</option>').join("");
+ $("schemeSel").value=activeId;
+ const s=cur();
+ if(s){
+  const pts=s.curve.filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])).length;
+  $("schemeInfo").innerHTML="实测点 <b>"+pts+"</b> 个 · 拟合 n=<b>"+fmt(fitExp(s),4)+"</b> · 标定 T0="+esc(s.t0)+"℃、P0="+esc(s.p0)+" kPa";
+ }
+}
+function applyScheme(){
+ const s=cur(); if(!s) return;
+ SCHEME_IDS.forEach(id=>{ if(s[id]!==undefined&&s[id]!==null) $(id).value=s[id]; });
+ $("t0").value=s.t0==null?"":s.t0;
+ $("p0").value=s.p0==null?"":s.p0;
+ $("pAtm").value=s.pAtm==null?"":s.pAtm;
+ $("customNBox").style.display=s.fitMode==="custom"?"block":"none";
+ syncCapConfig();
+ renderSchemeSelect();
+ renderCurve();
+ if($("qQuick").value.trim()!=="") calcQuick();
+}
+function syncCapConfig(){
+ const m=$("capMode").value;
+ $("capCurveBox").style.display=m==="curve"?"block":"none";
+ $("capBaseBox").style.display=m==="basepoint"?"block":"none";
+ $("capFixedBox").style.display=m==="fixed"?"block":"none";
+}
+function fitExp(s){
+ const pts=(s.curve||[]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])&&p[0]>0&&p[1]>0);
+ if(s.fitMode==="square") return 2;
+ if(s.fitMode==="custom"){ const v=Number(s.customN); return Number.isFinite(v)&&v>0.2&&v<5?v:2; }
+ if(pts.length<2) return 2;
+ let sx=0,sy=0,sxx=0,sxy=0;
+ pts.forEach(p=>{ const x=Math.log(p[0]),y=Math.log(p[1]); sx+=x; sy+=y; sxx+=x*x; sxy+=x*y; });
+ const m=pts.length, den=m*sxx-sx*sx, n=Math.abs(den)>1e-12?(m*sxy-sx*sy)/den:2;
+ return (n>0.5&&n<3)?n:2;
+}
+function globalCoef(s){
+ const pts=(s.curve||[]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])&&p[0]>0&&p[1]>0);
+ if(!pts.length) return NaN;
+ const n=fitExp(s);
+ let sum=0; pts.forEach(p=>{ sum+=Math.log(p[1])-n*Math.log(p[0]); });
+ return Math.exp(sum/pts.length);
+}
+function sortedPts(s){
+ return (s.curve||[]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])&&p[0]>0&&p[1]>0)
+  .map(p=>[Number(p[0]),Number(p[1])]).sort((a,b)=>a[0]-b[0]);
+}
+/* 曲线取值：全局幂律或锚点幂律外推，实测区间内线性插值 */
+function curveDp(q,s){
+ if(!(q>0)) return NaN;
+ const pts=sortedPts(s); if(!pts.length) return NaN;
+ const n=fitExp(s);
+ if(s.anchorMode==="global") return globalCoef(s)*Math.pow(q,n);
+ const first=pts[0], last=pts[pts.length-1];
+ if(q<first[0]) return first[1]*Math.pow(q/first[0],n);
+ if(q>last[0]) return last[1]*Math.pow(q/last[0],n);
+ for(let i=0;i<pts.length-1;i++){
+  if(q>=pts[i][0]&&q<=pts[i+1][0]){
+   const t=(q-pts[i][0])/(pts[i+1][0]-pts[i][0]);
+   return pts[i][1]+t*(pts[i+1][1]-pts[i][1]);
+  }
+ }
+ return last[1];
+}
+function syncSchemeUI(){
+ const s=cur(); if(!s) return;
+ SCHEME_IDS.forEach(id=>{ if(s[id]!==undefined&&s[id]!==null) $(id).value=s[id]; });
+ $("customNBox").style.display=s.fitMode==="custom"?"block":"none";
+ renderSchemeSelect(); renderCurve();
+}
+function saveSchemeSettings(){
+ const s=cur(); if(!s) return;
+ SCHEME_IDS.forEach(id=>{ s[id]=$(id).value; });
+ s.t0=$("t0").value; s.p0=$("p0").value; s.pAtm=$("pAtm").value;
+ $("customNBox").style.display=s.fitMode==="custom"?"block":"none";
+ syncCapConfig();
+ saveAll(); renderSchemeSelect();
+}
+function newScheme(){
+ const nm=($("schemeName").value||"").trim()||("新方案 "+(schemes.length+1));
+ const s={id:"s"+Date.now()+Math.floor(Math.random()*1000),name:nm,curve:[],
+  t0:"",p0:"",pAtm:"100",fitMode:"auto",anchorMode:"last",customN:"2",
+  extrStart:"",extrEnd:"",extrStep:""};
+ schemes.push(s); activeId=s.id; saveAll(); applyScheme();
+ showMsg("curveMessage","已新建空白方案「"+nm+"」，请录入该风帽的空床实测点。","success");
+}
+function renameScheme(){
+ const s=cur(); if(!s) return;
+ const nm=($("schemeName").value||"").trim();
+ if(!nm){ showMsg("curveMessage","请输入方案名称。","error"); return; }
+ s.name=nm; saveAll(); renderSchemeSelect();
+ showMsg("curveMessage","已重命名为「"+nm+"」。","success");
+}
+function duplicateScheme(){
+ const s=cur(); if(!s) return;
+ const cp=JSON.parse(JSON.stringify(s));
+ cp.id="s"+Date.now()+Math.floor(Math.random()*1000); cp.name=(s.name||"方案")+" 副本";
+ schemes.push(cp); activeId=cp.id; saveAll(); applyScheme();
+ showMsg("curveMessage","已复制为新方案「"+cp.name+"」。","success");
+}
+function deleteScheme(){
+ if(schemes.length<=1){ showMsg("curveMessage","至少需要保留一个方案。","error"); return; }
+ const s=cur();
+ if(!confirm("确定删除方案「"+(s.name||"未命名")+"」吗？")) return;
+ schemes=schemes.filter(x=>x.id!==s.id); activeId=schemes[0].id;
+ saveAll(); applyScheme();
+ showMsg("curveMessage","方案已删除。","success");
+}
+function addPoint(){
+ const s=cur(); if(!s) return;
+ const q=prompt("输入实测风量：",""); if(q===null) return;
+ const dp=prompt("输入对应空床阻力 (kPa)：",""); if(dp===null) return;
+ const qn=Number(q), dn=Number(dp);
+ if(!(qn>0&&qn<=1e7&&dn>0&&dn<=1e4)){
+  showMsg("curveMessage","风量需在 0 ~ 10000000 之间，阻力需在 0 ~ 10000 kPa 之间。","error"); return;
+ }
+ s.curve.push([qn,dn]); s.curve.sort((a,b)=>a[0]-b[0]); saveAll(); renderCurve();
+ showMsg("curveMessage","已添加实测点 ("+qn+", "+dn+")。","success");
+}
+function renderCurve(){
+ const s=cur(); if(!s) return;
+ saveSchemeSettings();
+ s.curve=sortedPts(s);
+ const pts=sortedPts(s), n=fitExp(s);
+ const last=pts.length?pts[pts.length-1]:null;
+ const coef=globalCoef(s);
+ $("fitStat").innerHTML="拟合指数 <b>n = "+fmt(n,4)+"</b>"
+  + (s.anchorMode==="global"&&Number.isFinite(coef) ? " · A = "+coef.toExponential(4) : "")
+  + (last ? " · 锚点 ("+fmt(last[0],0)+", "+fmt(last[1],2)+")" : " · 暂无实测点");
+ let html="";
+ pts.forEach((p,i)=>{
+  html+='<tr class="meas"><td>'+fmt(p[0],0)+'</td><td><input type="text" data-i="'+i+'" value="'+esc(p[1])+'"></td>'
+   +'<td><span class="tag m">实测</span></td><td><button class="small-btn btn-del" data-del="'+i+'">删</button></td></tr>';
+ });
+ const st=Number(s.extrStart), en=Number(s.extrEnd), step=Number(s.extrStep);
+ if(Number.isFinite(st)&&Number.isFinite(en)&&Number.isFinite(step)
+  &&st>0&&en>0&&en<=1e7&&step>0&&en>=st){
+  const qs=[], maxRows=500;
+  for(let q=st;q<=en+1e-6&&qs.length<maxRows;q+=step) qs.push(q);
+  if(qs.length<maxRows&&Math.abs(qs[qs.length-1]-en)>1e-6) qs.push(en);
+  if(qs.length>=maxRows) showMsg("curveMessage","外推表超过 500 行，已只显示前 500 行，请调大风量步长或缩小起止范围。","error");
+  else if(s.fitMode==="custom"&&!Number.isFinite(Number(s.customN))){ showMsg("curveMessage","自定义指数 n 未填有效数字，已按 n=2 计算。","error"); }
+  qs.forEach(q=>{
+   const kind = pts.some(p=>Math.abs(p[0]-q)<1e-6) ? "meas"
+    : (pts.length&&q>pts[pts.length-1][0]) ? "extr" : "interp";
+   const tag = kind==="meas"?'<span class="tag m">实测</span>'
+    : kind==="extr"?'<span class="tag e">外推</span>':'<span class="tag i">插值</span>';
+   html+='<tr class="'+kind+'"><td>'+fmt(q,0)+'</td><td>'+fmt(curveDp(q,s),2)+'</td><td>'+tag+'</td><td></td></tr>';
+  });
+ }else if((s.extrStart||s.extrEnd||s.extrStep)&&
+  !(Number.isFinite(st)&&Number.isFinite(en)&&Number.isFinite(step)
+   &&st>0&&en>0&&en<=1e7&&step>0&&en>=st)){
+  showMsg("curveMessage","外推范围无效：起始/终止风量需为 0 ~ 10000000 的正数，步长需大于 0，且终止风量不小于起始风量。","error");
+ }
+ $("curveBody").innerHTML=html || '<tr><td colspan="4">暂无数据，请添加实测点或导入 CSV</td></tr>';
+}
+function copyTable(){
+ const s=cur(); if(!s) return;
+ const pts=sortedPts(s);
+ const st=Number(s.extrStart), en=Number(s.extrEnd), step=Number(s.extrStep);
+ let txt="风量\t阻力(kPa)\t类型\n";
+ pts.forEach(p=>{ txt+=p[0]+"\t"+p[1]+"\t实测\n"; });
+ if(Number.isFinite(st)&&Number.isFinite(en)&&Number.isFinite(step)
+  &&st>0&&en>0&&en<=1e7&&step>0&&en>=st){
+  let rows=0;
+  for(let q=st;q<=en+1e-6&&rows<500;q+=step,rows++){
+   txt+=fmt(q,0)+"\t"+fmt(curveDp(q,s),2)+"\t"+(pts.length&&q>pts[pts.length-1][0]?"外推":"插值/实测")+"\n";
+  }
+  if(rows>=500) showMsg("curveMessage","外推表超过 500 行，已只导出前 500 行。","error");
+ }
+ $("csvText").value=txt;
+ showMsg("curveMessage","表格文本已生成到下方文本框，可长按复制。","info");
+}
+function importCsv(append){
+ const s=cur(); if(!s) return;
+ const lines=$("csvText").value.split(/\r?\n/);
+ const parsed=[]; let skipped=0;
+ lines.forEach(line=>{
+  const t=line.trim(); if(!t) return;
+  const m=t.split(/[,\s\t;]+/);
+  if(m.length<2){ skipped++; return; }
+  const q=Number(m[0]), dp=Number(m[1]);
+  if(Number.isFinite(q)&&Number.isFinite(dp)&&q>0&&q<=1e7&&dp>0&&dp<=1e4) parsed.push([q,dp]);
+  else skipped++;
+ });
+ if(!parsed.length){ showMsg("curveMessage","未解析到有效数据，请按「风量,阻力」每行一条输入（风量>0、阻力>0）。","error"); return; }
+ s.curve = append ? s.curve.concat(parsed) : parsed;
+ s.curve.sort((a,b)=>a[0]-b[0]); saveAll(); renderCurve();
+ showMsg("curveMessage","成功"+(append?"追加":"导入")+" "+parsed.length+" 个实测点，已重新拟合"
+  +(skipped?"；忽略 "+skipped+" 条无效或超界行（风量需 0~1e7，阻力需 0~10000 kPa）":"")+"。","success");
+}
+function exportCsv(){
+ const s=cur(); if(!s) return;
+ $("csvText").value=sortedPts(s).map(p=>p[0]+","+p[1]).join("\n");
+ showMsg("curveMessage","已导出 "+sortedPts(s).length+" 个实测点到下方文本框。","info");
+}
+function calculate(){
+ const s=cur(); if(!s) return;
+ $("result").style.display="none";
+ const capMode=$("capMode").value, algo=$("algo").value;
+ const pHot=readNum("pHot"), pTop=readNum("pTop"), tNow=readNum("tNow"), pAtm=readNum("pAtm");
+ const qNow=readNum("qNow"), t0=readNum("t0"), p0=readNum("p0");
+ const otherStr=$("dpOther").value.trim();
+ const otherRaw=otherStr===""?0:readNum("dpOther"), other=Number.isFinite(otherRaw)?otherRaw:0;
+ let err = checkField("pHot","热风压力 P热风",RANGE.pGauge)
+  || checkField("pTop","炉顶压力 P炉顶",RANGE.pGauge)
+  || checkField("pAtm","大气压 Patm",RANGE.pAtm)
+  || (otherStr==="" ? "" : checkVal(otherRaw,"其他局部阻力",RANGE.dp,true));
+ if(err){ showMsg("calcMessage",err,"error"); return; }
+ if(pHot+pAtm<=0){ showMsg("calcMessage","热风绝对压力（P热风+Patm）必须大于 0。","error"); return; }
+ const dpTotal=pHot-pTop;
+ let k=NaN, qHot=NaN, dpCap=NaN, dpCapCurve=NaN, dpCapSimple=NaN, dp0AtQ=NaN, dp0AtHot=NaN, pAbs0=NaN, msg="";
+ if(capMode==="fixed"){
+  err=checkField("capFixedDp","固定风帽阻力",RANGE.dp,true);
+  if(err){ showMsg("calcMessage",err,"error"); return; }
+  const dp=readNum("capFixedDp");
+  dpCap=dp;
+  $("dp0UsedLabel").textContent="固定风帽阻力";
+  msg="固定风帽阻力参数：ΔP风帽="+fmt(dp,3)+" kPa（直接配置，不随风量变化）。";
+ }else if(capMode==="basepoint"){
+  err=checkField("tNow","当前热风温度 T",RANGE.t)
+   || checkField("qNow","当前风量 Q",RANGE.q)
+   || checkField("t0","标定温度 T0",RANGE.t)
+   || checkField("p0","标定压力 P0",RANGE.pGauge)
+   || checkField("capBaseQ","基准风量 Qb",RANGE.q)
+   || checkField("capBaseDp","基准风帽阻力 ΔPb",RANGE.dp,true)
+   || checkField("capBaseN","换算指数 n",RANGE.exp);
+  if(err){ showMsg("calcMessage",err,"error"); return; }
+  const qb=readNum("capBaseQ"), dpb=readNum("capBaseDp"), n=readNum("capBaseN");
+  if(p0+pAtm<=0){ showMsg("calcMessage","标定绝对压力（P0+Patm）必须大于 0。","error"); return; }
+  pAbs0=p0+pAtm;
+  k=(tNow+273.15)/(t0+273.15)*(pAbs0/(pHot+pAtm));
+  qHot=qNow*k;
+  dpCap=dpb*Math.pow(qHot/qb,n);
+  $("dp0UsedLabel").textContent="基准点阻力 ΔPb";
+  msg="基准点换算：Q热态="+fmt(qHot,0)+"，ΔP风帽="+fmt(dpb,3)+"×("+fmt(qHot,0)+"/"+fmt(qb,0)+")^"+fmt(n,3)+"="+fmt(dpCap,3)+" kPa。";
+ }else{
+  err=checkField("tNow","当前热风温度 T",RANGE.t)
+   || checkField("qNow","当前风量 Q",RANGE.q)
+   || checkField("t0","标定温度 T0",RANGE.t)
+   || checkField("p0","标定压力 P0",RANGE.pGauge);
+  if(err){ showMsg("calcMessage",err,"error"); return; }
+  if(sortedPts(s).length<2){
+   showMsg("calcMessage","当前方案的空床实测点不足 2 个，请到「空床曲线与外推」录入或导入曲线。","error"); return;
+  }
+  if(p0+pAtm<=0){ showMsg("calcMessage","标定绝对压力（P0+Patm）必须大于 0。","error"); return; }
+  pAbs0=p0+pAtm;
+  k=(tNow+273.15)/(t0+273.15)*(pAbs0/(pHot+pAtm));
+  qHot=qNow*k;
+  dp0AtQ=curveDp(qNow,s); dp0AtHot=curveDp(qHot,s);
+  dpCapCurve=dp0AtHot/k; dpCapSimple=dp0AtQ*k;
+  dpCap = algo==="simple" ? dpCapSimple : dpCapCurve;
+  $("dp0UsedLabel").textContent="曲线冷态阻力";
+  if(algo==="both") msg="两种算法对比：曲线外推法 "+fmt(dpCapCurve,3)+" kPa（料层 "+fmt(dpTotal-dpCapCurve-other,3)+" kPa），单点近似法 "+fmt(dpCapSimple,3)+" kPa（料层 "+fmt(dpTotal-dpCapSimple-other,3)+" kPa），相差 "+fmt(dpCapSimple-dpCapCurve,3)+" kPa。";
+  else if(algo==="curve") msg="曲线外推法：Q×k="+fmt(qHot,0)+" 查曲线得 "+fmt(dp0AtHot,2)+" kPa，÷k="+fmt(dpCapCurve,3)+" kPa。";
+  else msg="单点近似法：曲线("+fmt(qNow,0)+")="+fmt(dp0AtQ,2)+" kPa，×k="+fmt(dpCapSimple,3)+" kPa。";
+ }
+ const dpBed=dpTotal-dpCap-other;
+ if(![dpCap,dpBed,dpTotal].every(Number.isFinite)){
+  showMsg("calcMessage","计算结果溢出，请检查风量、温度、压力或换算指数是否超出合理范围。","error"); return;
+ }
+ $("dpBed").textContent=fmt(dpBed)+" kPa";
+ $("dpTotal").textContent=fmt(dpTotal)+" kPa";
+ $("dpCap").textContent=fmt(dpCap)+" kPa";
+ $("kFactor").textContent=Number.isFinite(k)?fmt(k,4):"-";
+ $("qHot").textContent=Number.isFinite(qHot)?fmt(qHot,0)+" m³/h":"-";
+ $("dp0Used").textContent = capMode==="fixed" ? fmt(readNum("capFixedDp"),3)+" kPa"
+  : capMode==="basepoint" ? fmt(readNum("capBaseDp"),3)+" kPa"
+  : (algo==="simple"?fmt(dp0AtQ,2):fmt(dp0AtHot,2))+" kPa";
+ $("dpCapSimple").textContent=capMode==="curve"?fmt(dpCapSimple,3)+" kPa":"-";
+ $("pAbs").textContent=Number.isFinite(pAbs0)?fmt(pHot+pAtm,2)+" / "+fmt(pAbs0,2)+" kPa":fmt(pHot+pAtm,2)+" / -";
+ $("result").style.display="block";
+ const tip=$("resultTip"), tol=Math.max(1.0,Math.abs(dpTotal)*0.08);
+ if(dpTotal<=0){ tip.className="result-tip"; msg+=" ⚠ 实测总压差（P热风−P炉顶）≤ 0，请核对压力测点与表压口径。"; }
+ else if(dpBed<0 && -dpBed<=tol){ tip.className="result-tip ok"; msg+=" ✓ 空床特征：估算风帽阻力与实测压差相差 "+fmt(-dpBed,3)+" kPa（"+fmt(-dpBed/dpTotal*100,1)+"%），属估算偏差，未加床料时料层阻力可按 0 计。"; }
+ else if(dpBed<0){ tip.className="result-tip"; msg+=" ⚠ 估算风帽阻力高于实测压差 "+fmt(-dpBed,3)+" kPa，请核对风帽阻力参数与风量口径。"; }
+ else if(dpBed>dpTotal*0.7){ tip.className="result-tip"; msg+=" ⚠ 风帽阻力占实测压差不足 30%，请核对风帽阻力参数与风量口径。"; }
+ else { tip.className="result-tip ok"; }
+ tip.textContent=msg;
+ showMsg("calcMessage","计算完成。","success");
+ sset(CALC_DONE_KEY,"1");
+ saveInputs();
+}
+function restoreLastCalc(){
+ if(sget(CALC_DONE_KEY)!=="1") return;
+ const capMode=$("capMode").value;
+ const need=["pHot","pTop","pAtm"].concat(
+  capMode==="fixed" ? ["capFixedDp"]
+  : capMode==="basepoint" ? ["tNow","qNow","t0","p0","capBaseQ","capBaseDp","capBaseN"]
+  : ["tNow","qNow","t0","p0"]);
+ if(need.every(id=>$(id).value.trim()!=="")) calculate();
+}
+function loadDemo(){
+ const s=defaultScheme();
+ const exists=schemes.find(x=>x.name===s.name);
+ if(exists) activeId=exists.id;
+ else{ schemes.push(s); activeId=s.id; }
+ saveAll();
+ applyScheme();
+ $("pHot").value=21.09; $("pTop").value=2.15; $("tNow").value=680; $("pAtm").value=100;
+ $("qNow").value=14700; $("dpOther").value=0; $("algo").value="curve";
+ $("t0").value="-14"; $("p0").value="7.43";
+ $("capMode").value="curve"; $("capFixedDp").value="";
+ $("capBaseQ").value=""; $("capBaseDp").value=""; $("capBaseN").value="2";
+ syncCapConfig();
+ calculate();
+}
+/* 冷态速算：只输风量，直接按空床曲线给出标定条件下的风帽阻力 */
+function calcQuick(){
+ const s=cur(); if(!s) return;
+ const q=readNum("qQuick");
+ $("quickResult").style.display="none"; clearMsg("quickMessage");
+ if(!$("qQuick").value.trim()) return;
+ const err=checkVal(q,"风量 Q",RANGE.q);
+ if(err){ showMsg("quickMessage",err,"error"); return; }
+ const pts=sortedPts(s);
+ if(!pts.length){ showMsg("quickMessage","当前方案还没有空床实测点，请到「空床曲线与外推」录入或导入曲线。","error"); return; }
+ const dp0=curveDp(q,s);
+ if(!Number.isFinite(dp0)||dp0<0||dp0>1e4){
+  showMsg("quickMessage","估算阻力异常或超过 10000 kPa，风量可能远超空床曲线实测范围，请核对风量单位。","error"); return;
+ }
+ const n=fitExp(s), first=pts[0], last=pts[pts.length-1];
+ let way, far=false;
+ if(s.anchorMode==="global"){ way="幂律拟合 A·Q^n"; far=(q>last[0]*2||q<first[0]*0.5); }
+ else if(q<first[0]){ way="向低风量外推"; far=(q<first[0]*0.5); }
+ else if(q>last[0]){ way="向高风量外推"; far=(q>last[0]*2); }
+ else way="实测点线性插值";
+ $("qQuickDp").textContent=fmt(dp0,3)+" kPa";
+ const tip=$("quickTip");
+ tip.className="result-tip"+(far?"":" ok");
+ tip.textContent="方案「"+(s.name||"未命名")+"」· "+way+" · 拟合指数 n="+fmt(n,4)
+  +" · 实测范围 "+fmt(first[0],0)+"~"+fmt(last[0],0)+" m³/h（标定条件：T0="+esc(s.t0)+"℃、P0="+esc(s.p0)+" kPa，未做温压换算）"
+  +(far?" ⚠ 外推距离较远，估算误差可能明显增大，建议补充该风量段的空床实测点。":"");
+ $("quickResult").style.display="block";
+ saveInputs();
+}
+function resetInputs(){
+ if(!confirm("确定清空当前输入吗？（曲线方案不会被删除）")) return;
+ INPUT_IDS.forEach(id=>{ if(id!=="algo"&&CAP_IDS.indexOf(id)<0) $(id).value=""; });
+ $("algo").value="curve"; $("capMode").value="curve"; syncCapConfig();
+ $("result").style.display="none"; $("quickResult").style.display="none";
+ sset(CALC_DONE_KEY,"0");
+ clearMsg("calcMessage"); clearMsg("quickMessage");
+ saveInputs();
+}
+document.addEventListener("DOMContentLoaded",function(){
+ loadAll(); loadInputs(); applyScheme(); restoreLastCalc();
+ INPUT_IDS.forEach(id=>{ $(id).addEventListener("input",saveInputs); $(id).addEventListener("change",saveInputs); });
+ $("qQuick").addEventListener("input",calcQuick);
+ SCHEME_IDS.forEach(id=>{
+  $(id).addEventListener("change",function(){ saveSchemeSettings(); if(id==="fitMode"||id==="anchorMode"||id==="customN"||id.indexOf("extr")===0) renderCurve(); if($("quickResult").style.display==="block") calcQuick(); });
+  $(id).addEventListener("input",function(){
+   if(id==="schemeName"||id==="customN"||id.indexOf("extr")===0){ saveSchemeSettings(); if(id!=="schemeName") renderCurve(); }
+   if($("quickResult").style.display==="block") calcQuick();
+  });
+ });
+ CAP_IDS.forEach(id=>{
+  $(id).addEventListener("change",function(){
+   syncCapConfig();
+   if($("result").style.display==="block") calculate();
+  });
+ });
+ $("schemeSel").addEventListener("change",function(){ activeId=this.value; saveAll(); applyScheme(); if($("quickResult").style.display==="block") calcQuick(); });
+ $("curveBody").addEventListener("change",function(e){
+  const inp=e.target; if(inp.tagName!=="INPUT") return;
+  const s=cur(), i=Number(inp.getAttribute("data-i"));
+  if(!s||!s.curve[i]) return;
+  const v=Number(inp.value);
+  if(!Number.isFinite(v)||v<=0||v>1e4){
+   showMsg("curveMessage","阻力需为 0 ~ 10000 kPa 之间的正数，已恢复原值。","error");
+   inp.value=s.curve[i][1]; return;
+  }
+  s.curve[i][1]=v; saveAll(); renderCurve();
+  if($("quickResult").style.display==="block") calcQuick();
+  showMsg("curveMessage","实测点已更新并自动重新拟合。","success");
+ });
+ $("curveBody").addEventListener("click",function(e){
+  const btn=e.target.closest("button[data-del]"); if(!btn) return;
+  const s=cur(), i=Number(btn.getAttribute("data-del"));
+  if(!s||!s.curve[i]) return;
+  if(!confirm("删除该实测点？")) return;
+  s.curve.splice(i,1); saveAll(); renderCurve();
+  if($("quickResult").style.display==="block") calcQuick();
+  showMsg("curveMessage","实测点已删除。","success");
+ });
+});
+</script>
+ </body>
+</html>
